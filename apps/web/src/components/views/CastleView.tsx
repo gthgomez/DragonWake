@@ -39,6 +39,7 @@ import type {
   UnitDef,
 } from "../../lib/types";
 import { CityGrid } from "./city/CityGrid";
+import { dragonSceneArt, dragonSceneScale } from "./city/roostPresence";
 import { ShopPanel } from "./shop/ShopPanel";
 
 type CastleViewProps = {
@@ -192,12 +193,11 @@ export function CastleView({
   const roostDragon = signature
     ? {
         slot: roostSlot,
-        imageSrc:
-          signature.physicalState === "wounded"
-            ? "/art/dragons/vale_drake/vale_drake_injured.png"
-            : "/art/dragons/vale_drake/vale_drake_roost.png",
+        imageSrc: dragonSceneArt(signature).src,
         alt: `${signature.givenName} in the roost`,
         away: Boolean(signature.roostEmpty),
+        scale: dragonSceneScale(signature.lifeStage),
+        state: dragonSceneArt(signature).state,
       }
     : null;
 
@@ -364,6 +364,8 @@ export function CastleView({
           }}
           dragonWatchLevel={dragonWatchLevel}
           upgradeKeep={upgradeKeep}
+          keepBlockedReason={keepBlockedReason}
+          keepNextLevel={keepNext}
         />
       </CityGrid>
 
@@ -444,11 +446,7 @@ export function CastleView({
               <div className="roost-visual-card" data-testid="roost-visual-card">
                 <div className="roost-art-wrapper">
                   <img
-                    src={
-                      signature.physicalState === "wounded"
-                        ? "/art/dragons/vale_drake/vale_drake_injured.png"
-                        : "/art/dragons/vale_drake/vale_drake_roost.png"
-                    }
+                    src={dragonSceneArt(signature).src}
                     alt={
                       signature.physicalState === "wounded"
                         ? `${signature.givenName} (Injured Vale Drake)`

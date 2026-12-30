@@ -471,36 +471,54 @@ export function CityGrid({ city, jobs, now, unlockDefs, doBuild, upgradeKeep, ro
     return () => window.removeEventListener("dw:focus-build", onFocusBuild);
   }, [firstFreeSlot]);
 
+  const detailRef = useRef<HTMLElement | null>(null);
+  const selectFromScene = (slot: number) => {
+    setSelectedSlot(slot);
+    // On phones the inspector is a sheet below the canvas: keep the selected
+    // structure's panel in sight without moving desktop players around.
+    if (window.innerWidth < 1024) {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      detailRef.current?.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "nearest",
+      });
+    }
+  };
+
   return (
     <div className="city-layout">
-      <div className="city-scene castle-viewport-stage" data-testid="castle-viewport-stage">
-        <CastleScene
-          city={city}
-          jobs={jobs}
-          now={now}
-          selectedSlot={selectedSlot}
-          onSelectSlot={setSelectedSlot}
-          dragon={roostDragon}
-        />
-        {children}
-      </div>
-        {lastBuildResult && (
-          <p
-            className="city-build-result"
-            data-testid="city-build-result"
-            role="status"
-          >
-            <Icon name="hammer" size={14} /> Construction complete —{" "}
-            <strong>{lastBuildResult.name}</strong> now stands at level{" "}
-            {lastBuildResult.level}.
+      {/* Status/action chrome: static strips above the canvas, never over it. */}
+      {children}
+      <div className="city-row">
+        <div className="city-col">
+          <div className="city-scene castle-viewport-stage" data-testid="castle-viewport-stage">
+            <CastleScene
+              city={city}
+              jobs={jobs}
+              now={now}
+              selectedSlot={selectedSlot}
+              onSelectSlot={selectFromScene}
+              dragon={roostDragon}
+            />
+          </div>
+          {lastBuildResult && (
+            <p
+              className="city-build-result"
+              data-testid="city-build-result"
+              role="status"
+            >
+              <Icon name="hammer" size={14} /> Construction complete —{" "}
+              <strong>{lastBuildResult.name}</strong> now stands at level{" "}
+              {lastBuildResult.level}.
+            </p>
+          )}
+          <p className="city-scene-hint muted tiny">
+            Select a structure or foundation in the settlement to inspect it,
+            raise a structure, or improve it
           </p>
-        )}
-        <p className="city-scene-hint muted tiny">
-          Select a structure or foundation in the settlement to inspect it,
-          raise a structure, or improve it
-        </p>
+        </div>
 
-      <aside className="city-detail" aria-live="polite">
+      <aside className="city-detail" aria-live="polite" ref={detailRef}>
         <label className="city-structures-picker">
           Structures
           <select
@@ -789,6 +807,7 @@ export function CityGrid({ city, jobs, now, unlockDefs, doBuild, upgradeKeep, ro
           </div>
         )}
       </aside>
+      </div>
     </div>
   );
 }

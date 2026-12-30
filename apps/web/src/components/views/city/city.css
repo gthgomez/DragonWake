@@ -525,7 +525,8 @@
 /* ALPHA_VISUAL_CONTRACT_V1: the keep is the primary Castle surface. */
 .city-scene {
   flex: 1 1 56%;
-  min-height: 470px;
+  /* No min-height: the stage is aspect-ratio sized (1672/941). A min-height
+     here forced the box wider than a phone viewport (DW2.0 P1 overflow). */
   background:
     radial-gradient(90% 60% at 50% 10%, rgba(198, 157, 86, 0.16), transparent 68%),
     linear-gradient(170deg, rgba(58, 75, 45, 0.45), transparent 40%),
@@ -584,6 +585,6 @@
   background: radial-gradient(circle, rgba(202, 167, 101, 0.16), transparent 68%);
 }
 @media (max-width: 860px) {
-  .city-scene { min-height: 390px; }
+  .city-scene { min-height: 0; }
   .city-detail { max-width: none; }
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type MouseEvent } from "react";
 import type { City, QueueJob } from "../../../lib/types";
 import { buildingName } from "../../../lib/labels";
 import { fmtEta } from "../../../lib/format";
@@ -16,6 +16,10 @@ export type RoostDragon = {
   alt: string;
   /** The dragon is on the approaches (roost empty). */
   away: boolean;
+  /** Scene scale: a hatchling is visibly smaller than a grown dragon. */
+  scale?: number;
+  /** Actual physical state ("healthy" | "wounded") for verification. */
+  state?: string;
 };
 
 type CastleSceneProps = {
@@ -115,13 +119,43 @@ export function CastleScene({
 
   const hasDragon = shouldRenderRoostDragon(dragon);
 
+  /**
+   * Nearest-hit-centre selection (DW2.0 P0). At phone scale the 44px hit
+   * ellipses of neighbouring plots overlap, so DOM z-order alone made a
+   * tap on Homes' centre select the empty plot behind it. The scene picks
+   * the hit whose centre is nearest the tap — a centre tap always selects
+   * its own plot, at every viewport. Keyboard activation (click at 0,0 on
+   * a focused plot button) selects that button's slot directly.
+   */
+  const onSceneClick = (e: MouseEvent<HTMLDivElement>) => {
+    const container = e.currentTarget;
+    if (e.clientX === 0 && e.clientY === 0) {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button.scene-plot");
+      if (btn?.dataset.slot !== undefined) onSelectSlot(Number(btn.dataset.slot));
+      return;
+    }
+    let best: number | null = null;
+    let bestD = Infinity;
+    container.querySelectorAll<HTMLSpanElement>(".scene-hit").forEach((hit, i) => {
+      const r = hit.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+      const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    if (best !== null) onSelectSlot(slots[best] ?? best);
+  };
+
   return (
     <div
       className="castle-scene"
       style={{ aspectRatio: "1672 / 941" }}
       data-testid="castle-scene"
+      onClick={onSceneClick}
     >
-      <SceneTerrain emptyRoost={!hasDragon} />
+      <SceneTerrain
+        emptyRoost={!hasDragon}
+        variant={city.kind === "brinehold" ? "brinehold" : "capital"}
+      />
 
       {slots.map((slot) => {
         const b = bySlot.get(slot);
@@ -172,7 +206,7 @@ export function CastleScene({
             }
             aria-label={aria}
             aria-pressed={isSel}
-            onClick={() => onSelectSlot(slot)}
+            data-slot={slot}
           >
             {/* Interaction is a base hit region, not the sprite's full
                 transparent bounding box — overlapping tall sprites must not
@@ -205,23 +239,28 @@ export function CastleScene({
             className="scene-dragon-shadow"
             aria-hidden="true"
             style={{
-              left: "67%",
-              top: "29.5%",
-              width: "22%",
-              zIndex: 350,
+              left: "65.3%",
+              top: "30.6%",
+              width: `${22 * (dragon.scale ?? 1)}%`,
+              zIndex: 519,
             }}
           />
+          {/* The same individual as the roost card: CastleView supplies the
+              healthy or wounded Vale Drake art for this dragon's actual
+              physical state. The old fixed perch sprite ignored both. */}
           <img
             className="scene-dragon"
-            src="/art/alpha/castle/dragon_roost_perch.png"
+            src={dragon.imageSrc}
             alt={dragon.alt}
             draggable={false}
             data-testid="scene-dragon"
+            data-dragon-state={dragon.state ?? ""}
             style={{
-              left: "67%",
-              top: "29.5%",
-              width: "24%",
-              zIndex: 351,
+              left: "65.3%",
+              top: "30.2%",
+              width: `${24 * (dragon.scale ?? 1)}%`,
+              maxWidth: "460px",
+              zIndex: 520,
             }}
           />
         </>
