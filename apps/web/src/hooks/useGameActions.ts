@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 
 import { api } from "../lib/api";
-import { canAfford, unitTrainCost } from "../lib/format";
+import { canAfford, keepUpgradeCost, unitTrainCost } from "../lib/format";
 import { PLOT_ASSIGN_COST, type Toast } from "../lib/gameConfig";
 import {
   buildingDef,
@@ -197,7 +197,7 @@ export function useGameActions(deps: UseGameActionsDeps) {
   async function upgradeKeep() {
     if (!token || !city) return;
     const next = (city.keepLevel ?? 1) + 1;
-    const cost = { food: 500 * next, wood: 500 * next, stone: 300 * next, crownmark: 100 * next };
+    const cost = keepUpgradeCost(next);
     if (!canAfford(city.resources, cost)) {
       setError(`Keep upgrade needs ${cost.food} Food, ${cost.wood} Wood, ${cost.stone} Stone, and ${cost.crownmark} Crownmarks.`);
       return;
@@ -368,16 +368,41 @@ export function useGameActions(deps: UseGameActionsDeps) {
     });
   }
 
-  async function faceScarEncounter(composition: Record<string, number>) {
-    if (!token) return;
+  async function faceScarEncounter(
+    composition: Record<string, number>,
+  ): Promise<{
+    outcome: string;
+    charterEarned: boolean;
+    behaviors: Array<{ behavior: string; summary: string; losses?: Record<string, number> }>;
+  } | null> {
+    if (!token) return null;
+    let staged: {
+      outcome: string;
+      charterEarned: boolean;
+      behaviors: Array<{ behavior: string; summary: string; losses?: Record<string, number> }>;
+    } | null = null;
     await run("The Scar is faced", async () => {
-      await api("/api/v1/dragon/scar-encounter", token, {
-        method: "POST",
-        body: JSON.stringify({ composition }),
-      });
+      const res = await api<{ outcome: string; reportId: string; charterEarned: boolean }>(
+        "/api/v1/dragon/scar-encounter",
+        token,
+        {
+          method: "POST",
+          body: JSON.stringify({ composition }),
+        },
+      );
+      staged = { outcome: res.outcome, charterEarned: res.charterEarned, behaviors: [] };
+      // The staged replay reads the server's own report beats — the client
+      // narrates only what the authoritative resolution recorded.
+      const report = await api<{ report?: { result?: { behaviors?: typeof staged.behaviors } } }>(
+        `/api/v1/reports/${res.reportId}`,
+        token,
+      ).catch(() => null);
+      if (report?.report?.result?.behaviors)
+        staged.behaviors = report.report.result.behaviors;
       await refreshMe(token);
       await refreshKnowledge();
     });
+    return staged;
   }
 
   async function nameHatchling(name: string) {

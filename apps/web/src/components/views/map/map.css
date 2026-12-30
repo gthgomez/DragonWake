@@ -391,6 +391,31 @@ button.map-tile {
   gap: var(--map-gap);
 }
 
+/* DW2.0 P2: settlement roads, woodland pines, the Fen ford. */
+.map-road {
+  stroke: #c9b183;
+  stroke-opacity: 0.4;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-forest-pine {
+  fill: #2c4632;
+  fill-opacity: 0.75;
+  stroke: none;
+}
+
+.map-crossing-tile {
+  box-shadow: inset 0 0 0 2px rgba(159, 216, 232, 0.55);
+}
+
+.map-glyph-ford {
+  color: #9fd8e8;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
 .map-march-attack {
   color: #ff8e6b;
 }

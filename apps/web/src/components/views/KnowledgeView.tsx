@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, useEffect, useState } from "react";
 import "../../styles/reports.css";
 import { speciesArtSrc } from "../../lib/alphaDragons";
 import { knowledgeStateLabel } from "../../lib/labels";
@@ -19,7 +19,11 @@ type KnowledgeViewProps = {
   startDragonWarCouncil: () => Promise<void>;
   loadCodex: () => Promise<void>;
   livingDragons?: any;
-  faceScarEncounter?: (composition: Record<string, number>) => Promise<void>;
+  faceScarEncounter?: (composition: Record<string, number>) => Promise<{
+    outcome: string;
+    charterEarned: boolean;
+    behaviors: Array<{ behavior: string; summary: string; losses?: Record<string, number> }>;
+  } | null>;
   cityStacks?: Record<string, number>;
   codifyDragonKnowledge?: (questionId: string) => Promise<void>;
 };
@@ -98,6 +102,23 @@ export function KnowledgeView({
   codifyDragonKnowledge,
 }: KnowledgeViewProps) {
   const formulaRows = formulaEntries(formulas);
+
+  // DW2.0 P3: staged Scar replay. The server resolves the encounter; this
+  // panel only narrates its recorded beats, skippably, and never promises
+  // an outcome the server did not return.
+  const [scarStaged, setScarStaged] = useState<{
+    outcome: string;
+    charterEarned: boolean;
+    behaviors: Array<{ behavior: string; summary: string; losses?: Record<string, number> }>;
+  } | null>(null);
+  const [scarBeat, setScarBeat] = useState(0);
+  const [scarSkip, setScarSkip] = useState(false);
+  useEffect(() => {
+    if (!scarStaged || scarSkip) return;
+    if (scarBeat >= scarStaged.behaviors.length) return;
+    const t = window.setTimeout(() => setScarBeat((b) => b + 1), 1700);
+    return () => window.clearTimeout(t);
+  }, [scarStaged, scarBeat, scarSkip]);
   // The server can hold multiple records for an entry; render each creature
   // once so the Bestiary never shows the same card twice.
   const seenEntries = new Set<string>();
@@ -370,10 +391,55 @@ export function KnowledgeView({
                     </span>
                     {current && stage.type === "encounter" && (
                       <>
+                        {(() => {
+                          // Company preview from the same sets the server
+                          // scores (dragons/living.ts): anchors hold the
+                          // line, missile lines need twice their cover.
+                          const ANCHOR = ["levy", "pikeman", "shieldman", "halberdier", "dragon_slayer"];
+                          const MISSILE = ["bowman", "longbowman", "crossbowman", "heavy_crossbowman"];
+                          const sum = (ids: string[]) => ids.reduce((s, id) => s + (cityStacks[id] ?? 0), 0);
+                          const anchorMass = sum(ANCHOR);
+                          const missileMass = sum(MISSILE);
+                          const meleeMass = anchorMass + (cityStacks.man_at_arms ?? 0);
+                          const vane = livingDragons?.knowledge?.find(
+                            (k: any) => k.questionId === "vane_reading",
+                          );
+                          return (
+                            <div className="scar-preview" data-testid="scar-preview">
+                              <p className="muted tiny">
+                                Your marshalled company: <strong>{anchorMass} anchors</strong> (levy,
+                                pikemen, shieldmen), <strong>{missileMass} bowmen</strong>. The dragon
+                                is not fought — it is survived.
+                              </p>
+                              {missileMass > 0 && anchorMass * 2 < missileMass ? (
+                                <p className="action-hint" data-testid="scar-exposure-warning">
+                                  Exposed bow line: your bowmen outnumber their spear cover more than
+                                  two to one. Whatever the vanes signal, an uncovered line will be
+                                  punished — muster more anchors first if you can.
+                                </p>
+                              ) : meleeMass > 0 && anchorMass * 2 < meleeMass ? (
+                                <p className="action-hint" data-testid="scar-exposure-warning">
+                                  Unanchored column: your melee mass outnumbers its anchors — a wing
+                                  rush scatters exactly that shape.
+                                </p>
+                              ) : (
+                                <p className="muted tiny">
+                                  Anchors can cover the bow line — the shape the evidence recommends.
+                                </p>
+                              )}
+                              {vane && vane.state !== "rumored" && (
+                                <p className="muted tiny">
+                                  Your keepers' vane reading: the great vanes snap upright a breath
+                                  before the stoop — brace for the dive.
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })()}
                         <button
                           type="button"
                           data-testid="face-the-scar"
-                          onClick={() => {
+                          onClick={async () => {
                             // March the marshalled company: anchors hold the
                             // line, bowmen ride behind it. The dragon is not
                             // fought — it is survived.
@@ -394,14 +460,23 @@ export function KnowledgeView({
                             }
                             const scouts = Math.min(5, cityStacks.scout ?? 0);
                             if (scouts > 0) composition.scout = scouts;
-                            void faceScarEncounter?.(composition);
+                            const reduced = window.matchMedia(
+                              "(prefers-reduced-motion: reduce)",
+                            ).matches;
+                            const result = await faceScarEncounter?.(composition);
+                            if (result) {
+                              setScarStaged(result);
+                              setScarSkip(reduced);
+                              setScarBeat(reduced ? result.behaviors.length : 0);
+                            }
                           }}
                         >
                           Face the Scar
                         </button>
                         <p className="muted tiny">
                           Spears anchor the line; bowmen need spear cover; loose
-                          horses scatter. Survive, and the clutch is found.
+                          horses scatter. Survive, and the clutch is found — no
+                          kill or loot is promised for surviving.
                         </p>
                       </>
                     )}
@@ -441,6 +516,57 @@ export function KnowledgeView({
       ) : (
         <p className="muted">The expedition's banners are being counted…</p>
       )}
+
+{scarStaged && (
+  <div className="scar-staging" data-testid="scar-staging" aria-live="polite">
+    <div className="scar-staging-head">
+      <strong>The Scar encounter</strong>
+      {!scarSkip && scarBeat < scarStaged.behaviors.length && (
+        <button
+          type="button"
+          onClick={() => {
+            setScarSkip(true);
+            setScarBeat(scarStaged.behaviors.length);
+          }}
+        >
+          Skip
+        </button>
+      )}
+    </div>
+    <ol className="scar-beats">
+      {scarStaged.behaviors.slice(0, scarSkip ? undefined : scarBeat).map((beat, i) => (
+        <li key={i}>
+          {beat.summary}
+          {Object.values(beat.losses ?? {}).some((n) => (n ?? 0) > 0) && (
+            <span className="muted tiny">
+              {" "}— lost{" "}
+              {Object.entries(beat.losses ?? {})
+                .filter(([, n]) => (n ?? 0) > 0)
+                .map(([id, n]) => `${n} ${id}`)
+                .join(", ")}
+            </span>
+          )}
+        </li>
+      ))}
+    </ol>
+    {(scarSkip || scarBeat >= scarStaged.behaviors.length) && (
+      <p data-testid="scar-outcome">
+        <strong>
+          {scarStaged.outcome === "survived"
+            ? "You held the clutch ground."
+            : scarStaged.outcome === "driven_back"
+              ? "Driven back in order."
+              : "Routed."}
+        </strong>{" "}
+        {scarStaged.outcome === "survived"
+          ? "The great drake broke off and flew east — it is still out there. An abandoned clutch remains at the Scar, and the expedition charter is earned. The full dispatch is in War."
+          : scarStaged.outcome === "driven_back"
+            ? "The adult still holds the clutch ground. Anchor the line and cover the bowmen, then return — the full dispatch, with every loss, is in War."
+            : "The company scattered. Regather what remains before you think of returning."}
+      </p>
+    )}
+  </div>
+)}
 
       {livingDragons?.knowledge?.length > 0 && (
         <section data-testid="dragon-knowledge">

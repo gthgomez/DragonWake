@@ -127,6 +127,22 @@ export type City = {
 export function keepLevel(city: City): number {
   return city.buildings.find((b) => b.buildingType === "forge_heart")?.level ?? 1;
 }
+
+/**
+ * The ONE Forge-Heart upgrade calculation. Every entry point — the dedicated
+ * Keep endpoint, the generic buildings endpoint, and every client surface —
+ * must agree with this: cost and duration for reaching `next` scale with the
+ * target level. Mirrored exactly by `keepUpgradeCost` in the web client
+ * (apps/web/src/lib/format.ts) and pinned by tests on both sides.
+ */
+export const KEEP_MAX_LEVEL = 10;
+export function keepUpgradeCost(next: number): Partial<ResourceBag> {
+  return { food: 500 * next, wood: 500 * next, stone: 300 * next, crownmark: 100 * next };
+}
+/** Base seconds to reach `next` (before dev-fast-time scaling). */
+export function keepUpgradeSeconds(next: number): number {
+  return 90 * next;
+}
 export type QueueJob = {
   id: string;
   cityId: string;
@@ -296,7 +312,7 @@ export const TUTORIAL_STEPS = [
   "Welcome, Lord — your keep stands in a dangerous age.",
   "Raise Homes beyond the first cottage so your people can grow.",
   "Stake a farmstead in the Lands to feed your realm.",
-  "Research Infantry Doctrine and muster more spearmen.",
+  "Study a fighting doctrine — Infantry Doctrine or Archery — and muster more of the host.",
   "Send scouts to watch a nearby camp in the Realm.",
   "Break a bandit camp with your army.",
   "Claim a wilderness to strengthen your economy.",
@@ -309,13 +325,14 @@ export const TUTORIAL_STEPS = [
 export function tutorialProgress(
   world: World,
   playerId: string,
+  step?: number,
 ): { current: number; target: number } | null {
   const player = world.players.get(playerId);
   if (!player) return null;
   const city = world.citiesForPlayer(playerId)[0];
   const progress = world.dragonProgress.get(playerId);
   const idx = Math.min(
-    world.tutorials.get(playerId)?.step ?? 0,
+    step ?? world.tutorials.get(playerId)?.step ?? 0,
     TUTORIAL_STEPS.length - 1,
   );
   switch (idx) {
@@ -332,10 +349,23 @@ export function tutorialProgress(
       return { current: Math.min(1, farms), target: 1 };
     }
     case 3: {
+      // Route-agnostic: the infantry path (Infantry Doctrine → pikemen) and
+      // the archer path (Archery → bowmen) both satisfy the lesson. Progress
+      // is still earned from verified state — nothing is silently granted;
+      // the player must actually study one doctrine and muster beyond the
+      // starting levy on either route.
       const researched =
-        ((city?.research?.infantry_doctrine ?? 0) >= 1 ? 1 : 0);
-      const levied = (city?.stacks?.levy ?? 0) > LEVY_START_COUNT ? 1 : 0;
-      return { current: researched + levied, target: 2 };
+        (city?.research?.infantry_doctrine ?? 0) >= 1 ||
+        (city?.research?.archery ?? 0) >= 1
+          ? 1
+          : 0;
+      const mustered =
+        (city?.stacks?.levy ?? 0) > LEVY_START_COUNT ||
+        (city?.stacks?.bowman ?? 0) > 0 ||
+        (city?.stacks?.pikeman ?? 0) > 0
+          ? 1
+          : 0;
+      return { current: researched + mustered, target: 2 };
     }
     case 4:
       return { current: Math.min(1, progress?.scoutsSent ?? 0), target: 1 };
@@ -377,8 +407,8 @@ const LEVY_START_COUNT = 50;
 
 /** Is the objective at `step` satisfied by authoritative state? */
 export function tutorialStepMet(world: World, playerId: string, step: number): boolean {
-  const p = tutorialProgress(world, playerId);
   if (step === 0) return true;
+  const p = tutorialProgress(world, playerId, step);
   if (!p) return false;
   return p.current >= p.target;
 }
@@ -1440,7 +1470,7 @@ export class World {
   startKeepUpgrade(cityId: string, playerId: string): QueueJob {
     const city = this.requireCityOwner(cityId, playerId);
     const current = keepLevel(city);
-    if (current >= 10) {
+    if (current >= KEEP_MAX_LEVEL) {
       throw Object.assign(new Error("Forge-Heart is at max level"), { code: "KEEP_MAX" });
     }
     const running = [...this.jobs.values()].filter((j) => j.cityId === cityId && j.kind === "build" && j.status === "running");
@@ -1451,14 +1481,14 @@ export class World {
       throw Object.assign(new Error("Keep upgrade already in progress"), { code: "SLOT_BUSY" });
     }
     const next = current + 1;
-    const costs: Partial<ResourceBag> = { food: 500 * next, wood: 500 * next, stone: 300 * next, crownmark: 100 * next };
+    const costs: Partial<ResourceBag> = keepUpgradeCost(next);
     const missing = Object.entries(costs).filter(([key, amount]) => city.resources[key as keyof ResourceBag] < amount).map(([key, amount]) => `${key} need ${amount} have ${city.resources[key as keyof ResourceBag]}`);
     if (missing.length) {
       throw Object.assign(new Error(`cannot afford Forge-Heart L${next}: ${missing.join("; ")}`), { code: "KEEP_COST" });
     }
     for (const [key, amount] of Object.entries(costs)) city.resources[key as keyof ResourceBag] -= amount;
     const now = this.now();
-    const job: QueueJob = { id: randomUUID(), cityId, playerId, kind: "build", payload: { slotIndex: 0, buildingType: "forge_heart", upgradeTo: next, keepUpgrade: true }, startedAt: now, finishesAt: now + durationMs(90 * next, this.devFastTime), status: "running" };
+    const job: QueueJob = { id: randomUUID(), cityId, playerId, kind: "build", payload: { slotIndex: 0, buildingType: "forge_heart", upgradeTo: next, keepUpgrade: true }, startedAt: now, finishesAt: now + durationMs(keepUpgradeSeconds(next), this.devFastTime), status: "running" };
     this.putJob(job.id, job);
     this.putCity(city.id, city);
     this.markDaily(playerId, "build");
@@ -1484,6 +1514,19 @@ export class World {
       throw Object.assign(new Error(`unknown building: ${buildingType}`), {
         code: "BAD_BUILDING",
       });
+    }
+    // The Forge-Heart is a fixed structure with its own cost model. The
+    // generic endpoint delegates to the dedicated Keep action so every entry
+    // point queues exactly once at the true cost — there is no second,
+    // cheaper 200 food / 200 wood path.
+    if (buildingType === "forge_heart") {
+      if (slotIndex !== 0) {
+        throw Object.assign(
+          new Error("the Forge-Heart stands at the keep gate (plot 0) and cannot be raised elsewhere"),
+          { code: "BUILDING_FIXED" },
+        );
+      }
+      return this.startKeepUpgrade(cityId, playerId);
     }
     if (def.buildable === false) {
       throw Object.assign(
@@ -2310,11 +2353,21 @@ export class World {
       };
     }
     if (hasEvidence) {
+      // A raised Watch with no recorded sign yet must point at the missing
+      // evidence — never back at building the Watch it already has.
+      const signEvidence =
+        progress.bestiaryStudied > 0 || progress.materialsCollected > 0;
       return {
         state: "STIRRING",
         title: "Stirring",
-        summary: "Evidence is accumulating, and the watchtower reports movement beyond the tree line.",
-        nextMilestone: "Meet every Dragon Expedition readiness requirement.",
+        summary: signEvidence
+          ? "Evidence is accumulating, and the watchtower reports movement beyond the tree line."
+          : "The Watch stands, but the realm has given up no sign worth recording yet.",
+        nextMilestone: signEvidence
+          ? "Meet every Dragon Expedition readiness requirement."
+          : watch >= 2
+            ? "The Watch is at full readiness — scout camps in the Realm and bring back a recorded sign for the Bestiary."
+            : "Send scouts to a camp in the Realm — the Watch records what they find; raise it to level 2 for full readiness.",
       };
     }
     return {
@@ -4270,7 +4323,7 @@ export class World {
     return { itemId, effect: { type, seconds }, applied };
   }
 
-  mapViewport(x0: number, y0: number, x1: number, y1: number) {
+  mapViewport(x0: number, y0: number, x1: number, y1: number, playerId?: string) {
     const cities = [...this.cities.values()]
       .filter(
         (c) => c.mapX >= x0 && c.mapX <= x1 && c.mapY >= y0 && c.mapY <= y1,
@@ -4283,9 +4336,24 @@ export class World {
         name: c.name,
         playerId: c.playerId,
       }));
+    // Scout age (DW2.0 P2): the newest scout report this player holds for a
+    // tile. Derived from persisted reports, so it survives reload — a
+    // returning player can see how old their intelligence is before acting.
+    const scoutedAtByTile = new Map<string, number>();
+    if (playerId) {
+      for (const r of this.reports.values()) {
+        if (r.attackerPlayerId !== playerId) continue;
+        const res = r.result as { type?: string; target?: { x?: number; y?: number } };
+        if (res.type !== "scout" || !res.target) continue;
+        const key = `${res.target.x},${res.target.y}`;
+        const prev = scoutedAtByTile.get(key) ?? 0;
+        if (r.createdAt > prev) scoutedAtByTile.set(key, r.createdAt);
+      }
+    }
+    const scoutedAt = (x: number, y: number) => scoutedAtByTile.get(`${x},${y}`) ?? null;
     const camps = [...this.camps.values()]
       .filter((c) => c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1)
-      .map((c) => ({ id: c.id, x: c.x, y: c.y, level: c.level, band: campBand(c.level) }));
+      .map((c) => ({ id: c.id, x: c.x, y: c.y, level: c.level, band: campBand(c.level), scoutedAt: scoutedAt(c.x, c.y) }));
     const wilderness = [...this.wilderness.values()]
       .filter((w) => w.x >= x0 && w.x <= x1 && w.y >= y0 && w.y <= y1)
       .map((w) => ({
@@ -4296,8 +4364,20 @@ export class World {
         resourceType: w.resourceType,
         benefit: wildernessBenefit(w),
         ownerPlayerId: w.ownerPlayerId,
+        scoutedAt: scoutedAt(w.x, w.y),
       }));
-    return { x0, y0, x1, y1, mapW: MAP_W, mapH: MAP_H, cities, camps, wilderness };
+    // Only the owning player's crossing features — another lord's ford
+    // state is not theirs to see (DW2.0 P4 visibility).
+    const crossings = playerId
+      ? [...this.mapFeatures.values()]
+          .filter(
+            (f) =>
+              f.ownerPlayerId === playerId &&
+              f.x >= x0 && f.x <= x1 && f.y >= y0 && f.y <= y1,
+          )
+          .map((f) => ({ id: f.id, kind: f.kind, x: f.x, y: f.y, state: f.state }))
+      : [];
+    return { x0, y0, x1, y1, mapW: MAP_W, mapH: MAP_H, cities, camps, wilderness, crossings };
   }
 }
 

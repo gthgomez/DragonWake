@@ -5,6 +5,8 @@ import {
   costText,
   formatIntel,
   formatIntelForPlayer,
+  keepUpgradeCost,
+  keepUpgradeSeconds,
   resourceShortfall,
   shortfallText,
 } from "./format";
@@ -34,6 +36,20 @@ describe("availability helpers", () => {
   it("agrees with canAfford on the same inputs", () => {
     expect(canAfford(res, { food: 500 })).toBe(false);
     expect(canAfford(res, { food: 100 })).toBe(true);
+  });
+});
+
+/**
+ * P0 pin: the client Keep numbers must equal the server's single calculation
+ * (apps/server/src/world.ts keepUpgradeCost). Reaching L2 is 1000/1000/600/200
+ * over about 180s — never the old generic 200 food / 200 wood fallback.
+ */
+describe("Forge-Heart Keep cost mirror (P0)", () => {
+  it("matches the server formula for L2 and beyond", () => {
+    expect(keepUpgradeCost(2)).toEqual({ food: 1000, wood: 1000, stone: 600, crownmark: 200 });
+    expect(keepUpgradeCost(5)).toEqual({ food: 2500, wood: 2500, stone: 1500, crownmark: 500 });
+    expect(keepUpgradeSeconds(2)).toBe(180);
+    expect(keepUpgradeSeconds(10)).toBe(900);
   });
 });
 

@@ -85,8 +85,12 @@ export function Shell({
 
   return (
     <div className={`shell faction-${factionMeta.accent} ${activeTab === "castle" ? "shell-castle-active" : ""}`}>
-      {activeTab !== "castle" && (
-        <header className="topbar hud-topbar">
+      {/* DW2.0 P0: the tab nav renders on EVERY tab — on Castle it is the
+          only main navigation (the HUD strips below carry status/actions,
+          not tabs). The brand/food block stays castle-hidden to avoid
+          duplicating the settlement strip. */}
+      <header className={`topbar hud-topbar${activeTab === "castle" ? " hud-topbar-castle" : ""}`}>
+        {activeTab !== "castle" && (
           <div>
             <p className="eyebrow">{factionMeta.label}</p>
             <h1>Dragon Wake</h1>
@@ -131,6 +135,7 @@ export function Shell({
               </p>
             ) : null}
           </div>
+        )}
           <nav className="tabs hud-tabs" aria-label="Main">
             {(Object.keys(TAB_LABELS) as Tab[]).map((t) => (
               <button
@@ -160,7 +165,6 @@ export function Shell({
             ))}
           </nav>
         </header>
-      )}
 
       <main>
         {/* F3: in-flow notice rail — structurally cannot overlap the content
