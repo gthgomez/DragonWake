@@ -236,6 +236,55 @@
   .hud2-keep-btn { margin-left: 0; }
 }
 
+/* DW2.1 P2 — phone chrome is single-row and horizontally scrollable so the
+   settlement canvas (with Forge-Heart, Homes and the Watch) shares the
+   first screen with the next action instead of starting below y=1000.
+   44px targets are kept on every actual button. */
+@media (max-width: 640px) {
+  .hud2 { gap: 0.3rem; }
+  .hud2-top {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 0.4rem 0.7rem;
+    padding: 0.2rem 0.5rem;
+  }
+  .hud2-top::-webkit-scrollbar { display: none; }
+  .hud2-brand { flex: 0 0 auto; min-height: 0; gap: 0.35rem; }
+  .hud2-crest { width: 26px; height: 26px; }
+  /* DW2.1: brand wordmark + the four duplicate icon buttons (Settings /
+     Alliance / War / Settings again — all already Shell tabs) yield the
+     row to the resources on a phone. Desktop keeps both. */
+  .hud2-title { display: none; }
+  .hud2-controls { display: none; }
+  /* Crest + realm chip yield too: on a 390px phone the five resource
+     values are the glanceable truth; Lv.1 is in the Forge-Heart card. */
+  .hud2-brand { display: none; }
+  .hud2-realm-chip { font-size: 0.64rem; padding: 0.1rem 0.4rem; }
+  .hud2-resources { flex: 0 0 auto; flex-wrap: nowrap; gap: 0.15rem 0.65rem; margin-inline: 0; }
+  .hud2-res { flex: 0 0 auto; min-height: 0; font-size: 0.92rem; }
+  .hud2-res-icon { width: 18px; height: 18px; }
+  .hud2-controls { flex: 0 0 auto; margin-left: 0; }
+  .hud2-upkeep {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    font-size: 0.8rem;
+    padding: 0.15rem 0.55rem;
+  }
+  .hud2-upkeep::-webkit-scrollbar { display: none; }
+  .hud2-actions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 0.3rem;
+    padding: 0.25rem 0.4rem;
+  }
+  .hud2-actions::-webkit-scrollbar { display: none; }
+  .hud2-action-btn, .hud2-watch, .hud2-keep-btn { flex: 0 0 auto; white-space: nowrap; }
+  .hud2-watch span { white-space: nowrap; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hud2-action-btn, .hud2-icon-btn, .hud2-keep-btn { transition: none; }
 }

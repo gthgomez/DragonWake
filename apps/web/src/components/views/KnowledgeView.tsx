@@ -5,6 +5,7 @@ import { knowledgeStateLabel } from "../../lib/labels";
 import { ArtImage } from "../../ui/ArtImage";
 import { Icon } from "../../ui/icons";
 import type { BestiaryEntryDef } from "../../lib/types";
+import { buildScarComposition, scarPreviewFromComposition } from "../../lib/scar";
 
 type KnowledgeViewProps = {
   readinessStatus: any;
@@ -26,6 +27,8 @@ type KnowledgeViewProps = {
   } | null>;
   cityStacks?: Record<string, number>;
   codifyDragonKnowledge?: (questionId: string) => Promise<void>;
+  /** DW2.1 P3: jump to the Realm tile where this evidence was earned. */
+  onLocateEvidence?: (x: number, y: number) => void;
 };
 
 /** Encounter thresholds at which observation deepens (server rule). */
@@ -100,6 +103,7 @@ export function KnowledgeView({
   faceScarEncounter,
   cityStacks = {},
   codifyDragonKnowledge,
+  onLocateEvidence,
 }: KnowledgeViewProps) {
   const formulaRows = formulaEntries(formulas);
 
@@ -132,6 +136,16 @@ export function KnowledgeView({
   const studiedCount = uniqueEntries.filter(
     (e) => (e.observationLevel ?? 0) >= 1,
   ).length;
+  // DW2.1 P3: an earned sign, or none. The field notice below used to
+  // assert the watch had already found heat/tracks for EVERY player,
+  // including a fresh guest who had earned nothing.
+  const hasEarnedSign =
+    (clueData?.clues?.filter((c: any) => (c.count ?? 0) > 0).length ?? 0) > 0 ||
+    uniqueEntries.some((e) => (e.encounterCount ?? 0) > 0) ||
+    Boolean(
+      readinessStatus?.presence?.state &&
+        readinessStatus.presence.state !== "DORMANT",
+    );
 
   return (
     <section className="card">
@@ -156,11 +170,11 @@ export function KnowledgeView({
         </div>
         <div>
           <span className="eyebrow">Field notice · northern marches</span>
-          <h3>The sky is not empty</h3>
+          <h3>{hasEarnedSign ? "The sky is not empty" : "No sign, yet"}</h3>
           <p className="muted tiny">
-            The watch has found heat where there should be frost, and tracks too
-            large for any known beast. Every expedition begins with evidence,
-            not allegiance.
+            {hasEarnedSign
+              ? "Your watch has found heat where there should be frost, and tracks too large for any known beast. Every expedition begins with evidence, not allegiance."
+              : "No sign worth recording has reached this watch. Win a camp in the Realm and bring back what your company finds — rumor is not evidence."}
           </p>
         </div>
       </section>
@@ -281,6 +295,24 @@ export function KnowledgeView({
                       Weakness (as known): {weakness}
                     </div>
                   )}
+                  {entry.lastSeen && (
+                    <div className="bestiary-facts muted tiny" data-testid="bestiary-last-seen">
+                      {known
+                        ? `Last seen at the camp at (${entry.lastSeen.x}, ${entry.lastSeen.y}).`
+                        : `One encounter at the camp at (${entry.lastSeen.x}, ${entry.lastSeen.y}) — earned, but not yet identified.`}
+                      {onLocateEvidence && (
+                        <button
+                          type="button"
+                          className="linkish"
+                          onClick={() =>
+                            onLocateEvidence(entry.lastSeen.x, entry.lastSeen.y)
+                          }
+                        >
+                          Show on Realm
+                        </button>
+                      )}
+                    </div>
+                  )}
                   {!known && (
                     <div className="bestiary-facts muted tiny">
                       Rumors only — more encounters will give this creature a
@@ -325,8 +357,9 @@ export function KnowledgeView({
             </div>
           ) : (
             <p className="muted tiny">
-              No physical evidence yet. Scout a camp and bring the first sign
-              back to the scribes.
+              No physical evidence yet. Scout a camp to learn its strength,
+              then win it — the first sign is recovered from the field your
+              company takes, not from a report alone.
             </p>
           )}
         </section>
@@ -392,15 +425,13 @@ export function KnowledgeView({
                     {current && stage.type === "encounter" && (
                       <>
                         {(() => {
-                          // Company preview from the same sets the server
-                          // scores (dragons/living.ts): anchors hold the
-                          // line, missile lines need twice their cover.
-                          const ANCHOR = ["levy", "pikeman", "shieldman", "halberdier", "dragon_slayer"];
-                          const MISSILE = ["bowman", "longbowman", "crossbowman", "heavy_crossbowman"];
-                          const sum = (ids: string[]) => ids.reduce((s, id) => s + (cityStacks[id] ?? 0), 0);
-                          const anchorMass = sum(ANCHOR);
-                          const missileMass = sum(MISSILE);
-                          const meleeMass = anchorMass + (cityStacks.man_at_arms ?? 0);
+                          // DW2.1 P4: preview derives ONLY from the exact
+                          // company the Face button submits (lib/scar.ts).
+                          // Reserves that stay home — e.g. men-at-arms —
+                          // can no longer flip the warning.
+                          const scarComposition = buildScarComposition(cityStacks ?? {});
+                          const { anchorMass, missileMass, warning } =
+                            scarPreviewFromComposition(scarComposition);
                           const vane = livingDragons?.knowledge?.find(
                             (k: any) => k.questionId === "vane_reading",
                           );
@@ -411,13 +442,18 @@ export function KnowledgeView({
                                 pikemen, shieldmen), <strong>{missileMass} bowmen</strong>. The dragon
                                 is not fought — it is survived.
                               </p>
-                              {missileMass > 0 && anchorMass * 2 < missileMass ? (
+                              {warning === "empty" ? (
+                                <p className="action-hint" data-testid="scar-exposure-warning">
+                                  No company stands marshalled — muster spears or bowmen at the
+                                  capital first; an empty field faces the Scar alone.
+                                </p>
+                              ) : warning === "exposed-bow-line" ? (
                                 <p className="action-hint" data-testid="scar-exposure-warning">
                                   Exposed bow line: your bowmen outnumber their spear cover more than
                                   two to one. Whatever the vanes signal, an uncovered line will be
                                   punished — muster more anchors first if you can.
                                 </p>
-                              ) : meleeMass > 0 && anchorMass * 2 < meleeMass ? (
+                              ) : warning === "unanchored-column" ? (
                                 <p className="action-hint" data-testid="scar-exposure-warning">
                                   Unanchored column: your melee mass outnumbers its anchors — a wing
                                   rush scatters exactly that shape.
@@ -440,26 +476,12 @@ export function KnowledgeView({
                           type="button"
                           data-testid="face-the-scar"
                           onClick={async () => {
-                            // March the marshalled company: anchors hold the
-                            // line, bowmen ride behind it. The dragon is not
-                            // fought — it is survived.
-                            const composition: Record<string, number> = {};
-                            for (const id of [
-                              "levy",
-                              "pikeman",
-                              "shieldman",
-                              "halberdier",
-                              "dragon_slayer",
-                              "bowman",
-                              "longbowman",
-                              "crossbowman",
-                              "heavy_crossbowman",
-                            ]) {
-                              const n = cityStacks[id] ?? 0;
-                              if (n > 0) composition[id] = n;
-                            }
-                            const scouts = Math.min(5, cityStacks.scout ?? 0);
-                            if (scouts > 0) composition.scout = scouts;
+                            // March the marshalled company — the same
+                            // composition the preview above describes
+                            // (lib/scar.ts). Anchors hold the line, bowmen
+                            // ride behind it; the dragon is not fought,
+                            // it is survived.
+                            const composition = buildScarComposition(cityStacks ?? {});
                             const reduced = window.matchMedia(
                               "(prefers-reduced-motion: reduce)",
                             ).matches;

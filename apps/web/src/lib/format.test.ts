@@ -72,6 +72,24 @@ describe("intel formatting", () => {
     ).toBe("Iron Hills (level 2) · unclaimed");
   });
 
+  it("DW2.1 P5: city intel surfaces the nested dragon read (Fen Wyrm away/home)", () => {
+    const text = formatIntel({
+      kind: "city",
+      cityName: "Brinehold",
+      ownerName: "Warden",
+      defensePosture: "open",
+      troopCount: 12,
+      dragon: {
+        kind: "fen_wyrm",
+        summary: "The Fen Wyrm is away from Brinehold — coiled at the crossing.",
+        away: true,
+        raidWindow: true,
+      },
+    });
+    expect(text).toContain("Fen Wyrm is away");
+    expect(formatIntelForPlayer({ kind: "city", dragon: { summary: "x" } })).toContain("x");
+  });
+
   it("falls back to the server summary for an unknown kind", () => {
     const payload = { kind: "empty", summary: "Nothing but dust here." };
     expect(formatIntel(payload)).toBe("");

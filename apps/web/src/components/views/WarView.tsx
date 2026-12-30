@@ -176,6 +176,14 @@ export function WarView({
                   </div>
                 )}
 
+                {r.result?.clueDrop && (
+                  <p className="rpt-reason" data-testid="report-clue-drop">
+                    <strong>Evidence recovered:</strong> {r.result.clueDrop.name}
+                    {target ? ` — taken at ${targetPhrase(String(target.type ?? ""))} (${target.x}, ${target.y})` : ""}
+                    . The Watch records it; find it again in Knowledge.
+                  </p>
+                )}
+
                 {r.result?.type === "dragon_encounter" && (
                   <div className="rpt-intel" data-testid="dragon-encounter-report">
                     <span className="rpt-intel-label">

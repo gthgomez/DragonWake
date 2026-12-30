@@ -142,11 +142,20 @@ export function formatIntel(intel: BattleReport["result"]["intel"]): string {
     }`;
   }
   if (kind === "city") {
+    // DW2.1 P5: the server's nested dragon read (Fen Wyrm at the ford /
+    // away, signature dragon on Home Guard) must reach the player — it
+    // was silently dropped here, so no session ever saw ford intelligence
+    // in the browser. Append the server's own summary sentence.
+    const dragon = (intel as { dragon?: { summary?: string } }).dragon;
+    const dragonText =
+      dragon?.summary && typeof dragon.summary === "string"
+        ? ` · ${dragon.summary}`
+        : "";
     return `${intel.cityName ?? "A settlement"} · held by ${intel.ownerName ?? "an unknown lord"} · ${postureLabel(
       String(intel.defensePosture ?? ""),
     )} · troops ${intel.troopCount ?? intel.troopBand ?? "unknown"}${
       intel.protected ? " · under protection" : ""
-    }`;
+    }${dragonText}`;
   }
   if (kind === "wilderness") {
     const info = wildInfo(String(intel.resourceType ?? ""));

@@ -41,6 +41,24 @@ export function App() {
 
   const city = g.city;
 
+  // Shared Realm locator (DW2.1 P3): War dispatches and Bestiary evidence
+  // both jump to the exact tile that earned them — same camera, select.
+  const locateTile = (x: number, y: number) => {
+    const cols = g.mapFocus.x1 - g.mapFocus.x0 + 1;
+    const rows = g.mapFocus.y1 - g.mapFocus.y0 + 1;
+    const x0 = Math.max(0, Math.min(40 - cols, x - Math.floor(cols / 2)));
+    const y0 = Math.max(0, Math.min(40 - rows, y - Math.floor(rows / 2)));
+    const f = { x0, y0, x1: x0 + cols - 1, y1: y0 + rows - 1 };
+    g.setMapFocus(f);
+    void g
+      .loadMap(f)
+      .then(() => {
+        g.setSelectedTile({ x, y });
+        setTab("realm");
+      })
+      .catch((e) => g.setError(String(e.message ?? e)));
+  };
+
   return (
     <Shell
       activeTab={tab}
@@ -150,21 +168,7 @@ export function App() {
           setUnreadReports={g.setUnreadReports}
           loadReports={g.loadReports}
           setError={g.setError}
-          onLocateReport={(x, y) => {
-            const cols = g.mapFocus.x1 - g.mapFocus.x0 + 1;
-            const rows = g.mapFocus.y1 - g.mapFocus.y0 + 1;
-            const x0 = Math.max(0, Math.min(40 - cols, x - Math.floor(cols / 2)));
-            const y0 = Math.max(0, Math.min(40 - rows, y - Math.floor(rows / 2)));
-            const f = { x0, y0, x1: x0 + cols - 1, y1: y0 + rows - 1 };
-            g.setMapFocus(f);
-            void g
-              .loadMap(f)
-              .then(() => {
-                g.setSelectedTile({ x, y });
-                setTab("realm");
-              })
-              .catch((e) => g.setError(String(e.message ?? e)));
-          }}
+          onLocateReport={locateTile}
         />
       )}
 
@@ -207,6 +211,7 @@ export function App() {
           faceScarEncounter={g.faceScarEncounter}
           cityStacks={city?.stacks ?? {}}
           codifyDragonKnowledge={g.codifyDragonKnowledge}
+          onLocateEvidence={locateTile}
         />
       )}
 

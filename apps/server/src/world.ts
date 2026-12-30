@@ -67,6 +67,7 @@ import {
   resolveDragonTerritoryEncounter,
   scoutDragonIntel,
   setHarness,
+  fenWyrmFor,
   stationFenWyrm,
   surveyFenCrossing,
   yieldSpawningBank,
@@ -2199,6 +2200,65 @@ export class World {
     if (newObs > prevObs) {
       this.recalcDragonReadiness(playerId);
     }
+  }
+
+  /**
+   * DW2.1 P3 provenance: each Bestiary entry carries where its evidence
+   * was earned — the latest camp victory that updated it, derived from
+   * the player's persisted reports (same camp→entry mapping as the
+   * victory path above). Derived, not stored, so it survives reload on
+   * every backend and two nearby camps stay distinguishable: the link
+   * names the actual camp tile and dispatch, not a generic map.
+   */
+  bestiaryEntriesFor(playerId: string) {
+    const entries = [...this.bestiary.entries()]
+      .filter(([key]) => key.startsWith(`${playerId}:`))
+      .map(([, value]) => value);
+    const campDefs = getCamps();
+    const entryDefs = getBestiaryEntries();
+    const mapsToEntry = (campLevel: number, entryId: string): boolean => {
+      const campDef = campDefs.find((c) => c.camp_level === campLevel);
+      if (!campDef) return false;
+      if (campDef.bestiary_entry) return campDef.bestiary_entry === entryId;
+      const def = entryDefs.find((e) => e.id === entryId);
+      return Boolean(
+        def &&
+          def.category === "creature" &&
+          campDef.example_comp
+            .toLowerCase()
+            .includes(def.subject.split(" ")[0]!.toLowerCase()),
+      );
+    };
+    const victories = [...this.reports.values()]
+      .filter(
+        (r) =>
+          r.attackerPlayerId === playerId &&
+          (r.result as { battle?: { winner?: string } } | undefined)?.battle
+            ?.winner === "attacker",
+      )
+      .sort((a, b) => b.createdAt - a.createdAt);
+    return entries.map((entry) => {
+      for (const report of victories) {
+        const result = report.result as {
+          target?: { type?: string; id?: string | null; x?: number; y?: number };
+        };
+        const target = result?.target;
+        if (!target || target.type !== "camp" || target.x === undefined) continue;
+        const camp = target.id ? this.camps.get(target.id) : undefined;
+        if (!camp || !mapsToEntry(camp.level, entry.entryId)) continue;
+        return {
+          ...entry,
+          lastSeen: {
+            campId: camp.id,
+            x: camp.x,
+            y: camp.y,
+            reportId: report.id,
+            at: report.createdAt,
+          },
+        };
+      }
+      return { ...entry, lastSeen: null };
+    });
   }
 
   /** Existing progress or a fresh zeroed record (also registers it). */
@@ -4375,7 +4435,19 @@ export class World {
               f.ownerPlayerId === playerId &&
               f.x >= x0 && f.x <= x1 && f.y >= y0 && f.y <= y1,
           )
-          .map((f) => ({ id: f.id, kind: f.kind, x: f.x, y: f.y, state: f.state }))
+          // DW2.1 P5: the Realm must show whether the ford is actually
+          // held — stationed derives from the owner's Fen Wyrm location,
+          // so recalling it visibly lifts the blockade on the map too.
+          .map((f) => ({
+            id: f.id,
+            kind: f.kind,
+            x: f.x,
+            y: f.y,
+            state: f.state,
+            stationed:
+              f.kind === "fen_crossing" &&
+              fenWyrmFor(this, playerId)?.locationKind === "ford",
+          }))
       : [];
     return { x0, y0, x1, y1, mapW: MAP_W, mapH: MAP_H, cities, camps, wilderness, crossings };
   }
