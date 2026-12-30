@@ -68,6 +68,21 @@ export function costText(cost: Partial<Resources>): string {
     .join(" · ");
 }
 
+/**
+ * Forge-Heart upgrade cost for reaching `next`. This MUST mirror the server's
+ * single Keep calculation (`keepUpgradeCost` in apps/server/src/world.ts):
+ * every entry point shows and charges the same amount. Pinned by tests on
+ * both sides (server keep-progression.test.ts, format.test.ts here).
+ */
+export const KEEP_MAX_LEVEL = 10;
+export function keepUpgradeCost(next: number): Partial<Resources> {
+  return { food: 500 * next, wood: 500 * next, stone: 300 * next, crownmark: 100 * next };
+}
+/** Base seconds to reach `next` (before dev-fast-time scaling). */
+export function keepUpgradeSeconds(next: number): number {
+  return 90 * next;
+}
+
 export function unitTrainCost(u: UnitDef, count: number): Partial<Resources> {
   return {
     food: (u.cost_food ?? 0) * count,

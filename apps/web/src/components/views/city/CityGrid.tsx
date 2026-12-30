@@ -8,7 +8,15 @@ import {
   artTierOf as tierOf,
   castleBuildingArt,
 } from "../../../lib/castleSceneAssets";
-import { canAfford, fmtEta, fmtNum, shortfallText } from "../../../lib/format";
+import {
+  canAfford,
+  fmtEta,
+  fmtNum,
+  KEEP_MAX_LEVEL,
+  keepUpgradeCost,
+  keepUpgradeSeconds,
+  shortfallText,
+} from "../../../lib/format";
 import { buildingDef, buildingName, researchName, type BuildingLite } from "../../../lib/labels";
 import type { City, QueueJob, ResearchUnlock } from "../../../lib/types";
 import type { IconName } from "../../../ui/icons";
@@ -23,6 +31,8 @@ type CityGridProps = {
   now: number;
   unlockDefs: ResearchUnlock[];
   doBuild: (buildingType: string, slotIndex?: number) => Promise<void>;
+  /** Dedicated Forge-Heart upgrade — the inspector must never offer the generic build path for the Keep. */
+  upgradeKeep?: () => Promise<void>;
   /** Living-dragon roost presence, rendered as a physical inhabitant. */
   roostDragon?: RoostDragon | null;
   /** AlphaDesign HUD overlay or other stage decorations. */
@@ -334,7 +344,7 @@ function CostRow({
 /* City grid                                                           */
 /* ------------------------------------------------------------------ */
 
-export function CityGrid({ city, jobs, now, unlockDefs, doBuild, roostDragon, children }: CityGridProps) {
+export function CityGrid({ city, jobs, now, unlockDefs, doBuild, upgradeKeep, roostDragon, children }: CityGridProps) {
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
 
   // F6: an in-place build result, not only a toast. CityGrid is remounted per
@@ -428,6 +438,39 @@ export function CityGrid({ city, jobs, now, unlockDefs, doBuild, roostDragon, ch
   }, [bySlot, jobsBySlot]);
   const buildSlot = selectedSlot ?? firstFreeSlot;
 
+  const homesLevels = useMemo(
+    () =>
+      city.buildings
+        .filter((b) => b.buildingType === "habitation")
+        .reduce((s, b) => s + b.level, 0),
+    [city.buildings],
+  );
+  const keepLvl = city.keepLevel ?? 1;
+
+  // Named alternative to selecting on the map (also the keyboard route):
+  // every plot by name. Slots mirror the scene's twelve authored plots.
+  const slotOptions = useMemo(() => {
+    const maxSlot = Math.max(11, ...city.buildings.map((b) => b.slotIndex));
+    return Array.from({ length: maxSlot + 1 }, (_value, slot) => {
+      const b = bySlot.get(slot);
+      const j = jobsBySlot.get(slot);
+      const label = j
+        ? `${buildingName(String(j.payload.buildingType))} — building`
+        : b
+          ? `${buildingName(b.buildingType)} · L${b.level}`
+          : `Empty plot ${slot}`;
+      return { slot, label };
+    });
+  }, [city.buildings, bySlot, jobsBySlot]);
+
+  // The Build action leads to a buildable location: select the first free
+  // plot so the picker — not the Forge-Heart — is what the player sees.
+  useEffect(() => {
+    const onFocusBuild = () => setSelectedSlot(firstFreeSlot);
+    window.addEventListener("dw:focus-build", onFocusBuild);
+    return () => window.removeEventListener("dw:focus-build", onFocusBuild);
+  }, [firstFreeSlot]);
+
   return (
     <div className="city-layout">
       <div className="city-scene castle-viewport-stage" data-testid="castle-viewport-stage">
@@ -458,6 +501,23 @@ export function CityGrid({ city, jobs, now, unlockDefs, doBuild, roostDragon, ch
         </p>
 
       <aside className="city-detail" aria-live="polite">
+        <label className="city-structures-picker">
+          Structures
+          <select
+            aria-label="Structures"
+            value={selectedSlot ?? ""}
+            onChange={(e) => setSelectedSlot(Number(e.target.value))}
+          >
+            <option value="" disabled>
+              Choose a structure or plot…
+            </option>
+            {slotOptions.map((o) => (
+              <option key={o.slot} value={o.slot}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
         {selected ? (
           <div className="city-detail-body">
             <header className="city-detail-head">
@@ -514,6 +574,43 @@ export function CityGrid({ city, jobs, now, unlockDefs, doBuild, roostDragon, ch
                   />
                 </div>
               </>
+            ) : selected.buildingType === "forge_heart" ? (
+              // The Forge-Heart has its own cost model and endpoint. This
+              // inspector must agree with both — never the generic build
+              // fallback (the P0 bug: a 200/200 offer the server rejects).
+              keepLvl >= KEEP_MAX_LEVEL || selected.level >= KEEP_MAX_LEVEL ? (
+                <p className="city-effect city-afford-ok">
+                  The Forge-Heart stands at its highest level.
+                </p>
+              ) : (
+                <>
+                  <p className="city-effect">
+                    <strong>Next:</strong> level {selected.level + 1} — structures
+                    may then reach level {selected.level + 3}.
+                  </p>
+                  <CostRow
+                    cost={keepUpgradeCost(selected.level + 1)}
+                    have={city.resources as unknown as Record<string, number>}
+                  />
+                  <button
+                    type="button"
+                    className="city-build-btn"
+                    disabled={
+                      !canAfford(city.resources, keepUpgradeCost(selected.level + 1))
+                    }
+                    onClick={() => void upgradeKeep?.()}
+                  >
+                    Upgrade Forge-Heart to level {selected.level + 1} · about{" "}
+                    {fmtEta(keepUpgradeSeconds(selected.level + 1) * 1000)}
+                  </button>
+                  {!canAfford(city.resources, keepUpgradeCost(selected.level + 1)) && (
+                    <p className="action-hint">
+                      Needs more —{" "}
+                      {shortfallText(city.resources, keepUpgradeCost(selected.level + 1))}.
+                    </p>
+                  )}
+                </>
+              )
             ) : selectedDef && Number(selectedDef.max_level ?? 10) > selected.level ? (
               <>
                 <p className="city-effect">
@@ -524,6 +621,19 @@ export function CityGrid({ city, jobs, now, unlockDefs, doBuild, roostDragon, ch
                   cost={costOf(selectedDef!, selected.level + 1)}
                   have={city.resources as unknown as Record<string, number>}
                 />
+                {selected.buildingType === "command_gallery" ||
+                selected.level + 1 <= keepLvl + 2 ? null : (
+                  <p className="action-hint">
+                    Level {selected.level + 1} needs Forge-Heart L{selected.level - 1} —
+                    upgrade the Keep first.
+                  </p>
+                )}
+                {selected.buildingType === "habitation" && homesLevels < 2 && (
+                  <p className="muted tiny">
+                    Raising this cottage — or founding another Homes on an empty
+                    plot — both count: 2 total Homes levels satisfy the objective.
+                  </p>
+                )}
                 <button
                   type="button"
                   className="city-build-btn"
@@ -531,7 +641,9 @@ export function CityGrid({ city, jobs, now, unlockDefs, doBuild, roostDragon, ch
                     !canAfford(
                       city.resources,
                       costOf(selectedDef!, selected.level + 1),
-                    )
+                    ) ||
+                    (selected.buildingType !== "command_gallery" &&
+                      selected.level + 1 > keepLvl + 2)
                   }
                   onClick={() =>
                     void doBuild(selected.buildingType, selected.slotIndex)
@@ -542,6 +654,12 @@ export function CityGrid({ city, jobs, now, unlockDefs, doBuild, roostDragon, ch
                     ? ` · about ${fmtEta(selectedDef.build_sec_L1 * 1000)}`
                     : ""}
                 </button>
+                {canAfford(city.resources, costOf(selectedDef!, selected.level + 1)) ? null : (
+                  <p className="action-hint">
+                    Needs more —{" "}
+                    {shortfallText(city.resources, costOf(selectedDef!, selected.level + 1))}.
+                  </p>
+                )}
               </>
             ) : (
               <p className="city-effect city-afford-ok">
@@ -601,6 +719,12 @@ export function CityGrid({ city, jobs, now, unlockDefs, doBuild, roostDragon, ch
               </div>
             </header>
             <p className="tiny">Choose a structure to raise here:</p>
+            {homesLevels < 2 && (
+              <p className="muted tiny">
+                Homes count either way: raising the existing cottage, or founding
+                one here, both satisfy the objective — 2 total Homes levels.
+              </p>
+            )}
             <div className="city-pick-grid">
               {buildableDefs.map((def) => {
                 const cost = costOf(def, 1);

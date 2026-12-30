@@ -10,7 +10,7 @@ import {
   ALPHA_ROOST_PRESENCE_PLATE,
   signatureStudySrc,
 } from "../../lib/alphaDragons";
-import { canAfford, costText, fmtEta, fmtNum, shortfallText, unitTrainCost } from "../../lib/format";
+import { canAfford, costText, fmtEta, fmtNum, KEEP_MAX_LEVEL, keepUpgradeCost, keepUpgradeSeconds, shortfallText, unitTrainCost } from "../../lib/format";
 import {
   cityKindLabel,
   CROWNMARK_LABEL,
@@ -209,6 +209,29 @@ export function CastleView({
     (m) => m.status === "stationed" && m.reinforcement,
   );
 
+  // Forge-Heart entry-point truth (P0): the ledger button, the inspector and
+  // the server all use keepUpgradeCost. Busy = a build job already targets
+  // plot 0; a full build queue (2 running) also blocks it server-side.
+  const keepLvlNow = city.keepLevel ?? 1;
+  const keepNext = keepLvlNow + 1;
+  const keepCost = keepUpgradeCost(keepNext);
+  const keepMaxed = keepLvlNow >= KEEP_MAX_LEVEL;
+  const keepBusy = jobs.some(
+    (j) => j.kind === "build" && Number(j.payload.slotIndex) === 0,
+  );
+  const buildQueueFull =
+    jobs.filter((j) => j.kind === "build").length >= 2;
+  const keepAffordable = canAfford(city.resources, keepCost);
+  const keepBlockedReason = keepMaxed
+    ? "The Forge-Heart stands at its highest level."
+    : keepBusy
+      ? "An upgrade is already under way on the Forge-Heart."
+      : buildQueueFull
+        ? "The build queue is full — wait for a project to finish."
+        : !keepAffordable
+          ? `Needs more — ${shortfallText(city.resources, keepCost)}.`
+          : null;
+
   const trainable = useMemo(
     () =>
       units
@@ -302,6 +325,9 @@ export function CastleView({
       const el = document.getElementById("castle-objectives");
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     } else if (drawer === "build") {
+      // Build leads to a buildable location, not the default Forge-Heart
+      // inspector: CityGrid selects the first free plot and shows its picker.
+      window.dispatchEvent(new Event("dw:focus-build"));
       const el = document.querySelector(".city-detail");
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -317,6 +343,7 @@ export function CastleView({
         now={now}
         unlockDefs={unlockDefs}
         doBuild={doBuild}
+        upgradeKeep={upgradeKeep}
         roostDragon={roostDragon}
       >
         <CastleHUD
@@ -669,23 +696,28 @@ export function CastleView({
             The Keep governs how far buildings, operations, and frontier holdings can grow.
             Upgrade it when your next scale requirement is the blocker.
           </p>
-          {(city.keepLevel ?? 1) < 10 && (
+          {!keepMaxed && (
             <p className="muted tiny" data-testid="keep-upgrade-costs">
               Next level costs:{" "}
-              <span><Icon name="food" size={12} /> {fmtNum(500 * ((city.keepLevel ?? 1) + 1))}</span>{" "}
-              <span><Icon name="wood" size={12} /> {fmtNum(500 * ((city.keepLevel ?? 1) + 1))}</span>{" "}
-              <span><Icon name="stone" size={12} /> {fmtNum(300 * ((city.keepLevel ?? 1) + 1))}</span>{" "}
-              <span><Icon name="crownmark" size={12} /> {fmtNum(100 * ((city.keepLevel ?? 1) + 1))}</span>
-              {" "}· about {90 * ((city.keepLevel ?? 1) + 1)}s
+              <span><Icon name="food" size={12} /> {fmtNum(keepCost.food)}</span>{" "}
+              <span><Icon name="wood" size={12} /> {fmtNum(keepCost.wood)}</span>{" "}
+              <span><Icon name="stone" size={12} /> {fmtNum(keepCost.stone)}</span>{" "}
+              <span><Icon name="crownmark" size={12} /> {fmtNum(keepCost.crownmark)}</span>
+              {" "}· about {keepUpgradeSeconds(keepNext)}s
+            </p>
+          )}
+          {keepBlockedReason && (
+            <p className="action-hint" data-testid="keep-blocked-reason">
+              {keepBlockedReason}
             </p>
           )}
         </div>
         <button
           type="button"
-          disabled={(city.keepLevel ?? 1) >= 10}
+          disabled={Boolean(keepBlockedReason)}
           onClick={() => void upgradeKeep()}
         >
-          {(city.keepLevel ?? 1) >= 10 ? "Keep mastered" : `Upgrade to L${(city.keepLevel ?? 1) + 1}`}
+          {keepMaxed ? "Keep mastered" : `Upgrade to L${keepNext}`}
         </button>
       </section>
 

@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 
 import { api } from "../lib/api";
-import { canAfford, unitTrainCost } from "../lib/format";
+import { canAfford, keepUpgradeCost, unitTrainCost } from "../lib/format";
 import { PLOT_ASSIGN_COST, type Toast } from "../lib/gameConfig";
 import {
   buildingDef,
@@ -197,7 +197,7 @@ export function useGameActions(deps: UseGameActionsDeps) {
   async function upgradeKeep() {
     if (!token || !city) return;
     const next = (city.keepLevel ?? 1) + 1;
-    const cost = { food: 500 * next, wood: 500 * next, stone: 300 * next, crownmark: 100 * next };
+    const cost = keepUpgradeCost(next);
     if (!canAfford(city.resources, cost)) {
       setError(`Keep upgrade needs ${cost.food} Food, ${cost.wood} Wood, ${cost.stone} Stone, and ${cost.crownmark} Crownmarks.`);
       return;
