@@ -478,56 +478,6 @@ export function KnowledgeView({
                           horses scatter. Survive, and the clutch is found — no
                           kill or loot is promised for surviving.
                         </p>
-                        {scarStaged && (
-                          <div className="scar-staging" data-testid="scar-staging" aria-live="polite">
-                            <div className="scar-staging-head">
-                              <strong>The Scar encounter</strong>
-                              {!scarSkip && scarBeat < scarStaged.behaviors.length && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setScarSkip(true);
-                                    setScarBeat(scarStaged.behaviors.length);
-                                  }}
-                                >
-                                  Skip
-                                </button>
-                              )}
-                            </div>
-                            <ol className="scar-beats">
-                              {scarStaged.behaviors.slice(0, scarSkip ? undefined : scarBeat).map((beat, i) => (
-                                <li key={i}>
-                                  {beat.summary}
-                                  {Object.values(beat.losses ?? {}).some((n) => (n ?? 0) > 0) && (
-                                    <span className="muted tiny">
-                                      {" "}— lost{" "}
-                                      {Object.entries(beat.losses ?? {})
-                                        .filter(([, n]) => (n ?? 0) > 0)
-                                        .map(([id, n]) => `${n} ${id}`)
-                                        .join(", ")}
-                                    </span>
-                                  )}
-                                </li>
-                              ))}
-                            </ol>
-                            {(scarSkip || scarBeat >= scarStaged.behaviors.length) && (
-                              <p data-testid="scar-outcome">
-                                <strong>
-                                  {scarStaged.outcome === "survived"
-                                    ? "You held the clutch ground."
-                                    : scarStaged.outcome === "driven_back"
-                                      ? "Driven back in order."
-                                      : "Routed."}
-                                </strong>{" "}
-                                {scarStaged.outcome === "survived"
-                                  ? "The great drake broke off and flew east — it is still out there. An abandoned clutch remains at the Scar, and the expedition charter is earned. The full dispatch is in War."
-                                  : scarStaged.outcome === "driven_back"
-                                    ? "The adult still holds the clutch ground. Anchor the line and cover the bowmen, then return — the full dispatch, with every loss, is in War."
-                                    : "The company scattered. Regather what remains before you think of returning."}
-                              </p>
-                            )}
-                          </div>
-                        )}
                       </>
                     )}
                     {current && stage.type !== "encounter" && (
@@ -566,6 +516,57 @@ export function KnowledgeView({
       ) : (
         <p className="muted">The expedition's banners are being counted…</p>
       )}
+
+{scarStaged && (
+  <div className="scar-staging" data-testid="scar-staging" aria-live="polite">
+    <div className="scar-staging-head">
+      <strong>The Scar encounter</strong>
+      {!scarSkip && scarBeat < scarStaged.behaviors.length && (
+        <button
+          type="button"
+          onClick={() => {
+            setScarSkip(true);
+            setScarBeat(scarStaged.behaviors.length);
+          }}
+        >
+          Skip
+        </button>
+      )}
+    </div>
+    <ol className="scar-beats">
+      {scarStaged.behaviors.slice(0, scarSkip ? undefined : scarBeat).map((beat, i) => (
+        <li key={i}>
+          {beat.summary}
+          {Object.values(beat.losses ?? {}).some((n) => (n ?? 0) > 0) && (
+            <span className="muted tiny">
+              {" "}— lost{" "}
+              {Object.entries(beat.losses ?? {})
+                .filter(([, n]) => (n ?? 0) > 0)
+                .map(([id, n]) => `${n} ${id}`)
+                .join(", ")}
+            </span>
+          )}
+        </li>
+      ))}
+    </ol>
+    {(scarSkip || scarBeat >= scarStaged.behaviors.length) && (
+      <p data-testid="scar-outcome">
+        <strong>
+          {scarStaged.outcome === "survived"
+            ? "You held the clutch ground."
+            : scarStaged.outcome === "driven_back"
+              ? "Driven back in order."
+              : "Routed."}
+        </strong>{" "}
+        {scarStaged.outcome === "survived"
+          ? "The great drake broke off and flew east — it is still out there. An abandoned clutch remains at the Scar, and the expedition charter is earned. The full dispatch is in War."
+          : scarStaged.outcome === "driven_back"
+            ? "The adult still holds the clutch ground. Anchor the line and cover the bowmen, then return — the full dispatch, with every loss, is in War."
+            : "The company scattered. Regather what remains before you think of returning."}
+      </p>
+    )}
+  </div>
+)}
 
       {livingDragons?.knowledge?.length > 0 && (
         <section data-testid="dragon-knowledge">

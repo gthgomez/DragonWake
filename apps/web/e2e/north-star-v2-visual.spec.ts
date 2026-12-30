@@ -159,10 +159,23 @@ async function setupCapital(page: Page, token: string, name: string) {
   return { cityId, name };
 }
 
-async function openScene(page: Page, token: string) {
-  await page.setViewportSize({ width: 1672, height: 941 });
+async function openScene(
+  page: Page,
+  token: string,
+  size: { width: number; height: number } = { width: 1672, height: 941 },
+) {
+  await page.setViewportSize(size);
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Castle", exact: true }).waitFor();
+  // DW2.0 P5: assert the ACTUAL viewport immediately before capturing or
+  // tapping. The old helper silently reset phone contexts to 1672x941, so
+  // "mobile" captures were desktop-sized and could not prove usability.
+  const actual = await page.evaluate(() => ({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  }));
+  expect(actual.width).toBe(size.width);
+  expect(actual.height).toBe(size.height);
   await page.getByTestId("castle-scene").scrollIntoViewIfNeeded();
   await page.waitForTimeout(6000);
 }
@@ -193,7 +206,7 @@ test.describe("North Star V2 — Castle settlement", () => {
     });
     await mobile.addInitScript((t) => localStorage.setItem("dragonwake_token", t), token);
     const mp = await mobile.newPage();
-    await openScene(mp, token);
+    await openScene(mp, token, { width: 390, height: 844 });
     await mp.screenshot({ path: `${OUT}/after_mobile.png`, fullPage: true });
     await mp.getByTestId("castle-scene").screenshot({ path: `${OUT}/after_scene_mobile.png` });
 
@@ -285,11 +298,17 @@ test.describe("North Star V2 — Castle settlement", () => {
     expect(signature, "no signature dragon after the expedition").toBeTruthy();
     expect(signature!.roostEmpty).toBeFalsy();
 
-    await openScene(page, token);
-    await expect(page.getByTestId("scene-dragon")).toBeVisible();
-    await page.getByTestId("castle-scene").screenshot({ path: `${OUT}/after_dragon_scene_desktop.png` });
+    // Fresh page for the scene capture: a second document load in the same
+    // page is fragile in constrained CI containers (renderer crashes);
+    // a fresh page proves the same persisted state.
+    const browserCtx = page.context();
+    await page.close();
+    const scenePage = await browserCtx.newPage();
+    await openScene(scenePage, token);
+    await expect(scenePage.getByTestId("scene-dragon")).toBeVisible();
+    await scenePage.getByTestId("castle-scene").screenshot({ path: `${OUT}/after_dragon_scene_desktop.png` });
 
-    const mobile = await page.context().browser()!.newContext({
+    const mobile = await browserCtx.browser()!.newContext({
       viewport: { width: 390, height: 844 },
       deviceScaleFactor: 2,
       isMobile: true,
@@ -297,7 +316,7 @@ test.describe("North Star V2 — Castle settlement", () => {
     });
     await mobile.addInitScript((t) => localStorage.setItem("dragonwake_token", t), token);
     const mp = await mobile.newPage();
-    await openScene(mp, token);
+    await openScene(mp, token, { width: 390, height: 844 });
     await expect(mp.getByTestId("scene-dragon")).toBeVisible();
     await mp.getByTestId("castle-scene").screenshot({ path: `${OUT}/after_dragon_scene_mobile.png` });
     await mobile.close();

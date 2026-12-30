@@ -393,11 +393,12 @@ export function useGameActions(deps: UseGameActionsDeps) {
       staged = { outcome: res.outcome, charterEarned: res.charterEarned, behaviors: [] };
       // The staged replay reads the server's own report beats — the client
       // narrates only what the authoritative resolution recorded.
-      const report = await api<{ result?: { behaviors?: typeof staged.behaviors } }>(
+      const report = await api<{ report?: { result?: { behaviors?: typeof staged.behaviors } } }>(
         `/api/v1/reports/${res.reportId}`,
         token,
       ).catch(() => null);
-      if (report?.result?.behaviors) staged.behaviors = report.result.behaviors;
+      if (report?.report?.result?.behaviors)
+        staged.behaviors = report.report.result.behaviors;
       await refreshMe(token);
       await refreshKnowledge();
     });
