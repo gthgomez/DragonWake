@@ -267,7 +267,10 @@ for (const viewport of [
     await expect(page.getByRole("heading", { name: "The Realm" })).toBeVisible();
     await shot(page, `responsive-${viewport.name}-realm`);
     await page.getByRole("button", { name: "Knowledge", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "The sky is not empty" })).toBeVisible();
+    // DW2.1: fresh guests have earned no sign — heading is state-honest.
+    await expect(
+      page.getByRole("heading", { name: /sky is not empty|No sign, yet/ }),
+    ).toBeVisible();
     await shot(page, `responsive-${viewport.name}-knowledge`);
   });
 }

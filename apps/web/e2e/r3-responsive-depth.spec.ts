@@ -41,7 +41,7 @@ for (const viewport of VIEWPORTS) {
       { tab: "Lands", probe: () => page.getByText(/Lands|Estate|Plots|Stake/i).first() },
       { tab: "Realm", probe: () => page.getByRole("heading", { name: "The Realm" }) },
       { tab: "War", probe: () => page.getByText(/Dispatches|No active marches|reports/i).first() },
-      { tab: "Knowledge", probe: () => page.getByRole("heading", { name: "The sky is not empty" }) },
+      { tab: "Knowledge", probe: () => page.getByRole("heading", { name: /sky is not empty|No sign, yet/ }) },
       { tab: "Alliance", probe: () => page.getByText(/alliance/i).first() },
     ];
 

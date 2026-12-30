@@ -63,7 +63,7 @@ test("F2: the food ledger is a persistent HUD indicator on every tab", async ({
   // The ledger must persist when the player leaves the Castle.
   await page.getByRole("button", { name: "Knowledge", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "The sky is not empty" }),
+    page.getByRole("heading", { name: /sky is not empty|No sign, yet/ }),
   ).toBeVisible();
   await expect(upkeep).toBeVisible();
   await expect(upkeep).toContainText(/Food \+\d/);
@@ -166,7 +166,7 @@ test("F4: selecting a Realm tile surfaces the composer without manual scrolling"
   await shot(page, "12-realm-composer");
 });
 
-test("F3: the notice rail is in-flow and never overlaps content", async ({
+test("F3: the notice rail never displaces or intercepts content (DW2.1 overlay contract)", async ({
   page,
 }) => {
   test.setTimeout(180_000);
@@ -175,7 +175,10 @@ test("F3: the notice rail is in-flow and never overlaps content", async ({
 
   const stack = page.getByTestId("toast-stack");
 
-  // Structurally first in <main>: overlap with following content is impossible.
+  // DW2.1 supersedes the F3 in-flow rail: in-flow toasts pushed the
+  // settlement to y=1138 on phones. The rail is now a fixed bottom-corner
+  // overlay — still first in <main>, still pointer-transparent, and it
+  // displaces nothing (asserted geometrically below).
   const structure = await page.evaluate(() => {
     const el = document.querySelector<HTMLElement>(
       '[data-testid="toast-stack"]',
@@ -190,7 +193,7 @@ test("F3: the notice rail is in-flow and never overlaps content", async ({
   });
   expect(structure).not.toBeNull();
   expect(structure!.isFirstChild).toBe(true);
-  expect(structure!.position).toBe("static");
+  expect(structure!.position).toBe("fixed");
   expect(structure!.pointerEvents).toBe("none");
 
   // Trigger a couple of real actions so the rail actually holds notices.
@@ -255,14 +258,25 @@ test("F3: the notice rail is in-flow and never overlaps content", async ({
   expect(geometry.declaredCount).toBe(geometry.count);
   expect(geometry.toasts.every((t) => t.pointerEvents === "none")).toBe(true);
   expect(geometry.firstFollowing).not.toBeNull();
-  // In-flow: the rail ends at or before the next content block begins.
-  expect(geometry.stack.bottom).toBeLessThanOrEqual(
-    geometry.firstFollowing!.top + 1,
-  );
-  // And explicitly versus the objective banner, which used to be obscured.
+  // DW2.1 overlay contract: the rail hugs the viewport's bottom corner and
+  // the objective banner (top of <main>) sits far above it — notices can
+  // neither push content down nor white-out the next action.
+  expect(geometry.stack.bottom).toBeGreaterThan(900 - 60);
   if (geometry.tutorial) {
-    expect(geometry.stack.bottom).toBeLessThanOrEqual(geometry.tutorial.top + 1);
+    expect(geometry.tutorial.top).toBeLessThan(geometry.stack.top);
   }
+  // Tap-through proof: the topmost element at a toast's centre is never
+  // the toast itself, so no scene/content tap can be stolen by a notice.
+  const hitThrough = await page.evaluate(() => {
+    const toast = document.querySelector<HTMLElement>(
+      '[data-testid="toast-stack"] [data-testid="toast"]',
+    );
+    if (!toast) return null;
+    const r = toast.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return hit ? !toast.contains(hit) && hit !== toast : null;
+  });
+  expect(hitThrough).toBe(true);
 
   await shot(page, "13-toasts-no-overlap");
 });
