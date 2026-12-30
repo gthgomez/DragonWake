@@ -111,6 +111,8 @@ export type BattleReport = {
         defender?: Record<string, number>;
       };
     };
+    /** DW2.1 P3: dragon evidence recovered by this victory (server-sent). */
+    clueDrop?: { id: string; name: string; rarity?: string } | null;
     target?: { type?: string; x?: number; y?: number; id?: string | null };
   };
 };
@@ -169,7 +171,15 @@ export type MapData = {
     scoutedAt?: number | null;
   }[];
   /** The owning player's own map features (e.g. the Fen Crossing). */
-  crossings?: { id: string; kind: string; x: number; y: number; state: string }[];
+  crossings?: {
+    id: string;
+    kind: string;
+    x: number;
+    y: number;
+    state: string;
+    /** DW2.1 P5: the owner's Fen Wyrm is stationed at this ford (blockade on). */
+    stationed?: boolean;
+  }[];
   cities: {
     id: string;
     x: number;

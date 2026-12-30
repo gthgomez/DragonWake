@@ -481,9 +481,13 @@ export function RealmView({
                   <strong>The Fen Crossing.</strong>{" "}
                   {mapData.crossings!.find(
                     (c) => c.x === selectedTile.x && c.y === selectedTile.y,
-                  )!.state === "sanctuary"
-                    ? "Sanctuary ground — the Fen Wyrm may now accept pact terms. Manage the pact from your Castle (Brinehold governs the ford)."
-                    : "The Fen Wyrm holds this ford. Observe it, survey the crossing, and yield the spawning bank from your Castle before offering terms — stationing the wyrm here guards the crossing but leaves its home waters unguarded."}
+                  )!.stationed
+                    ? "Blockade: the Fen Wyrm is stationed at this ford — crossings are held, and Brinehold's home waters stand unguarded while it stays. Recall it from Brinehold to lift the blockade."
+                    : mapData.crossings!.find(
+                        (c) => c.x === selectedTile.x && c.y === selectedTile.y,
+                      )!.state === "sanctuary"
+                      ? "Sanctuary ground — the Fen Wyrm may now accept pact terms. Manage the pact from your Castle (Brinehold governs the ford)."
+                      : "The Fen Wyrm holds this ford. Observe it, survey the crossing, and yield the spawning bank from your Castle before offering terms — stationing the wyrm here guards the crossing but leaves its home waters unguarded."}
                 </p>
               ) : null}
             </>

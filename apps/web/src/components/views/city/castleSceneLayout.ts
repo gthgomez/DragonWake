@@ -30,13 +30,20 @@ export type SceneAnchor = {
  */
 const BASE_ANCHORS: SceneAnchor[] = [
   { slot: 0, x: 0.341, y: 0.404, scale: 1.05, kind: "keep" },
-  { slot: 1, x: 0.150, y: 0.500, scale: 0.95, kind: "support" },
-  { slot: 2, x: 0.102, y: 0.563, scale: 0.95, kind: "support" },
+  // DW2.1 P2: slots 1/2 were the closest pair in the scene (~99 units);
+  // at phone scale their centres sat ~19px apart, so a tap 16px toward
+  // the neighbour was nearer the neighbour's centre. Spread to ~140
+  // units like every other pair — presentation only, slot IDs unchanged.
+  { slot: 1, x: 0.158, y: 0.492, scale: 0.95, kind: "support" },
+  { slot: 2, x: 0.088, y: 0.575, scale: 0.95, kind: "support" },
   { slot: 3, x: 0.221, y: 0.542, scale: 0.95, kind: "support" },
   { slot: 4, x: 0.173, y: 0.638, scale: 0.98, kind: "support" },
   { slot: 5, x: 0.287, y: 0.616, scale: 0.96, kind: "support" },
   { slot: 6, x: 0.377, y: 0.520, scale: 0.94, kind: "support" },
-  { slot: 7, x: 0.646, y: 0.436, scale: 1.00, kind: "rise" },
+  // DW2.1 P1: slot 7's ground contact now sits at the Watch tower's base
+  // in SceneTerrain (y≈466/941) instead of mid-tower, where the built
+  // sprite and the empty foundation both looked pasted onto the rock.
+  { slot: 7, x: 0.646, y: 0.495, scale: 1.00, kind: "rise" },
   { slot: 8, x: 0.251, y: 0.733, scale: 0.96, kind: "outer" },
   { slot: 9, x: 0.341, y: 0.733, scale: 0.98, kind: "outer" },
   { slot: 10, x: 0.467, y: 0.659, scale: 0.98, kind: "outer" },

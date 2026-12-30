@@ -195,7 +195,13 @@ export function Shell({
             </button>
           </p>
         )}
-        {status && <p className="ok banner hud-banner">{status}</p>}
+        {/* DW2.1: run() already toasts every status label; rendering the same
+            sentence again as a banner tripled the "Entered realm" notice and
+            pushed the kingdom off the first phone screen. The banner survives
+            only for a status no toast carries. */}
+        {status && !toasts.some((t) => t.message === status) && (
+          <p className="ok banner hud-banner">{status}</p>
+        )}
 
         {tutorial && tutorial.completed && (
           <section className="card tutorial-banner hud-tutorial" aria-live="polite">

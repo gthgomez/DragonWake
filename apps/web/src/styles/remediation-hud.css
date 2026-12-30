@@ -96,6 +96,106 @@
   opacity: 0.85;
 }
 
+/* =====================================================================
+   DW2.1 P2 — kingdom first on the first screen.
+   DW2.0 measured the settlement starting at y=1138 on 390x844: a wrapping
+   tab bar, an in-flow toast rail, a duplicated status banner and a tall
+   objective card all stacked above the canvas. The city must be visible
+   with its next action on arrival, so:
+   - tabs are ONE horizontally scrollable row (44px targets kept);
+   - toasts overlay (pointer-events:none — they can never steal a scene
+     tap or push the world down; the F3 "no overlap" guarantee is replaced
+     by "no input or layout effect", which is what players feel);
+   - the objective becomes a compact one-line strip, not a card.
+   ===================================================================== */
+
+.topbar.hud-topbar.hud-topbar-castle {
+  padding: 0.3rem 0.45rem 0.35rem;
+  margin-bottom: 0.4rem;
+}
+
+.tabs.hud-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  width: 100%;
+  gap: 0.3rem;
+  padding-bottom: 0.1rem;
+}
+
+.tabs.hud-tabs::-webkit-scrollbar { display: none; }
+
+.hud-tabs button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  font-size: 0.78rem;
+  padding: 0.3rem 0.55rem;
+  white-space: nowrap;
+}
+
+.toast-stack.hud-toast-stack {
+  /* DW2.1: bottom corner, never over the objective/next-action strip at
+     the top — arrival toasts used to white-out the one line a new ruler
+     must read. pointer-events:none (below) means scene taps pass through. */
+  position: fixed;
+  bottom: 0.5rem;
+  right: 0.5rem;
+  z-index: 60;
+  width: min(330px, calc(100vw - 1rem));
+  margin: 0;
+}
+
+/* DW2.1: the parchment slip must stay readable over any backdrop — a
+   later stylesheet's pale .toast colour was washing the text out on the
+   cream slip in the DW2.0 captures. Pin ink + opacity at higher
+   specificity, and keep slips inside the fixed rail. */
+.shell .toast-stack.hud-toast-stack .hud-toast {
+  color: #2b2114;
+  opacity: 1;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 560px) {
+  .toast-stack.hud-toast-stack { grid-template-columns: minmax(0, 1fr); }
+}
+
+.card.tutorial-banner.hud-tutorial {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.7rem;
+  padding: 0.4rem 0.7rem;
+  margin: 0 0 0.45rem;
+}
+
+.hud-tutorial .ops-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  flex: 0 0 auto;
+}
+
+.hud-tutorial h2 {
+  margin: 0;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.hud-tutorial p { margin: 0; }
+
+.hud-tutorial > p {
+  flex: 1 1 140px;
+  font-size: 0.92rem;
+  line-height: 1.3;
+}
+
+.hud-tutorial .bar {
+  flex: 0 0 84px;
+  height: 6px;
+  margin: 0;
+}
+
 .hud-upkeep-starving .hud-upkeep-warning {
   color: var(--err);
   font-weight: 600;

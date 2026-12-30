@@ -27,13 +27,25 @@ type SceneTerrainProps = {
 };
 
 function House({ x, y, s = 1, flip = false }: { x: number; y: number; s?: number; flip?: boolean }) {
+  // DW2.1 P1: timber-and-stone cottage — stone footing, warm plaster,
+  // two-tone roof, smoking chimney, lit windows. Still background dressing
+  // (kept clear of the twelve anchors), but it must read as an inhabited
+  // home at phone size, not a brown box.
   return (
-    <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`} opacity={0.72}>
-      <rect x={-24} y={-18} width={48} height={22} fill="#6e5f4b" />
-      <path d="M-30 -16 L0 -38 L30 -16 Z" fill="#463a2d" />
-      <rect x={12} y={-34} width={6} height={12} fill="#57493a" />
-      <rect x={-14} y={-12} width={7} height={8} fill="#e8b96a" opacity={0.75} />
-      <rect x={4} y={-12} width={7} height={8} fill="#e8b96a" opacity={0.55} />
+    <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`} opacity={0.85}>
+      <ellipse cx={0} cy={5} rx={34} ry={7} fill="rgba(20,16,10,0.45)" />
+      <rect x={-24} y={-4} width={48} height={8} fill="#5c554b" />
+      <rect x={-22} y={-20} width={44} height={18} fill="#8a7358" />
+      <rect x={-22} y={-20} width={44} height={6} fill="#77644c" />
+      <path d="M-4 -20 v18 M10 -20 v18" stroke="#4c3f2e" strokeWidth="2.5" />
+      <path d="M-30 -18 L0 -40 L30 -18 Z" fill="#4a3b2c" />
+      <path d="M0 -40 L30 -18 L14 -18 Z" fill="#5b4936" />
+      <rect x={-9} y={-14} width={9} height={14} rx={1} fill="#2b2015" />
+      <rect x={12} y={-32} width={6} height={14} fill="#6b5a48" />
+      <path d="M15 -34 q4 -8 10 -7 q-3 4 -1 8" stroke="#cfc8b8" strokeWidth="3" fill="none" opacity={0.6} strokeLinecap="round" />
+      <rect x={-19} y={-15} width={8} height={9} fill="#ffc978" opacity={0.95} />
+      <path d="M-15 -15 v9 M-19 -10.5 h8" stroke="#5a4630" strokeWidth="1.4" />
+      <rect x={5} y={-15} width={8} height={9} fill="#e8b96a" opacity={0.8} />
     </g>
   );
 }
@@ -211,6 +223,43 @@ export const SceneTerrain = memo(function SceneTerrain({ variant = "capital" }: 
           <path d="M250 800 C450 760 650 780 820 815" stroke="#8f7a58" strokeWidth="12" opacity={0.4} />
         </g>
 
+        {/* DW2.1 P1 — inhabited streets through the plot district. These
+            cobble lanes pass under the live anchors (castleSceneLayout.ts
+            slot coords × 1672×941) so foundations and sprites sit ON a
+            route — waterfront/dock → lower town → Homes → Forge-Heart —
+            instead of scattered on flat dirt. Drawn wide+soft under, then
+            a narrower worn centre line. */}
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M147 541 L264 463 L289 600 L420 693 L570 690 L480 580 L570 380" stroke="#8d7c5e" strokeWidth="19" opacity={0.38} />
+          <path d="M264 463 L369 510 L482 580 L570 690 L781 620 L880 740 L1060 700 L1250 780" stroke="#8d7c5e" strokeWidth="17" opacity={0.32} />
+          <path d="M570 380 L632 488 L96 520" stroke="#8d7c5e" strokeWidth="13" opacity={0.28} />
+          <path d="M147 541 L264 463 L289 600 L420 693 L570 690 L480 580 L570 380" stroke="#a89472" strokeWidth="7" opacity={0.5} strokeDasharray="10 7" />
+          <path d="M264 463 L369 510 L482 580 L570 690 L781 620 L880 740 L1060 700 L1250 780" stroke="#a89472" strokeWidth="6" opacity={0.45} strokeDasharray="10 7" />
+        </g>
+
+        {/* Forge-Heart warmth: ember glow + chimney smoke at the terrace
+            edge (slot 0 stands at 570,380 — glow sits beside, not under). */}
+        <g>
+          <ellipse cx={688} cy={392} rx={95} ry={34} fill="#ff9a3c" opacity={0.16} />
+          <ellipse cx={688} cy={392} rx={48} ry={18} fill="#ffb45e" opacity={0.22} />
+          <path d="M700 360 q10 -26 26 -30 q-8 12 -4 24 q-10 10 -22 6 Z" fill="#d8d2c4" opacity={0.5} />
+          <path d="M716 332 q14 -16 30 -14 q-10 10 -10 20 q-12 6 -20 -6 Z" fill="#d8d2c4" opacity={0.35} />
+        </g>
+
+        {/* Working dock inside the portrait window: pilings, a moored
+            barge and crates where the street from the lower town lands. */}
+        <g>
+          <path d="M1180 762 L1330 752 L1318 776 L1172 788 Z" fill="#4a3826" />
+          <path d="M1180 762 L1330 752 L1326 760 L1176 772 Z" fill="#6b5638" />
+          <rect x={1212} y={736} width={9} height={26} fill="#3d2f22" />
+          <rect x={1288} y={730} width={9} height={26} fill="#3d2f22" />
+          <path d="M1204 786 l10 16 M1306 780 l10 16" stroke="#3d2f22" strokeWidth="6" strokeLinecap="round" />
+          <rect x={1240} y={742} width={16} height={14} fill="#7a6242" />
+          <rect x={1258} y={744} width={13} height={12} fill="#8a6f4c" />
+          <circle cx={1276} cy={750} r={4} fill="#ffb45e" />
+          <path d="M1150 800 q60 -10 120 0" stroke="#9fc4c9" strokeWidth="3" fill="none" opacity={0.4} />
+        </g>
+
         {/* Ground texture: worked fields, grass patches, cobble speckle */}
         <g opacity={0.28}>
           <rect x={120} y={730} width={170} height={95} rx={8} fill="#7a6a35" transform="rotate(-4 205 777)" />
@@ -243,6 +292,11 @@ export const SceneTerrain = memo(function SceneTerrain({ variant = "capital" }: 
         <House x={1025} y={748} s={1.1} flip />
         <House x={1248} y={652} s={1.05} />
         <House x={1120} y={780} s={0.9} flip />
+        {/* DW2.1 P1: the inhabited Homes row along the lower-town street,
+            left of the interactive plots so live cottages overlay cleanly. */}
+        <House x={205} y={588} s={1.2} />
+        <House x={352} y={652} s={1.0} flip />
+        <House x={88} y={690} s={1.3} />
 
         {/* ── Watch rise: rock, tower, and the deliberately empty perch ── */}
         <path
@@ -259,9 +313,14 @@ export const SceneTerrain = memo(function SceneTerrain({ variant = "capital" }: 
           <path d="M1080 560 q50 30 110 25" />
         </g>
         <g>
-          <path d="M1022 482 L1036 296 L1148 296 L1162 482 Z" fill="url(#dw-stone)" stroke="#3c3f42" strokeWidth="3" />
-          <path d="M1092 296 L1104 482 L1162 482 L1148 296 Z" fill="#6d7074" opacity={0.6} />
-          <g fill="#43464a">
+          {/* DW2.1 P1: darker stone so the tower reads as a silhouette
+              against the pale far ridge/sky behind it (the old mid-grey
+              stone blended into the mountains and the perch read as a
+              floating disc). */}
+          <path d="M1022 482 L1036 296 L1148 296 L1162 482 Z" fill="#565a60" stroke="#33363b" strokeWidth="3" />
+          <path d="M1092 296 L1104 482 L1162 482 L1148 296 Z" fill="#43464c" opacity={0.75} />
+          <path d="M1046 310 L1138 310 L1142 330 L1042 330 Z" fill="#3a3d42" opacity={0.8} />
+          <g fill="#33363b">
             <rect x="1034" y="282" width="15" height="18" />
             <rect x="1059" y="282" width="15" height="18" />
             <rect x="1084" y="282" width="15" height="18" />
@@ -269,21 +328,26 @@ export const SceneTerrain = memo(function SceneTerrain({ variant = "capital" }: 
             <rect x="1134" y="282" width="15" height="18" />
           </g>
           <path d="M1078 482 q14 -26 28 0 l0 34 -28 0 Z" fill="#241a12" />
-          <rect x="1086" y="340" width="8" height="14" fill="#ffcf7d" opacity={0.9} />
+          <rect x="1086" y="340" width="8" height="14" fill="#ffcf7d" opacity={0.95} />
           <rect x="1050" y="392" width="30" height="52" fill="#25382f" opacity={0.95} />
           <path d="M1056 400 q9 7 18 0 l0 30 q-9 6 -18 0 Z" fill="#c9a227" opacity={0.8} />
+          {/* Watch banner catching the light — the silhouette's marker */}
+          <path d="M1092 296 L1092 252" stroke="#2c2117" strokeWidth="4" />
+          <path d="M1092 252 L1124 258 L1092 268 Z" fill="#7a3b2e" opacity={0.9} />
         </g>
         {/* Empty perch: a real, empty nest platform bolted to the tower top —
             no dragon, no blur patch. Dragon homecoming sits at y≈300/941. */}
         <g>
-          <path d="M1040 298 L1144 298" stroke="#3a2f22" strokeWidth="10" strokeLinecap="round" />
-          <path d="M1052 306 L1042 328 M1132 306 L1142 328" stroke="#3a2f22" strokeWidth="7" strokeLinecap="round" />
-          <ellipse cx="1092" cy="292" rx="58" ry="12" fill="#4a3d2b" />
-          <ellipse cx="1092" cy="288" rx="48" ry="9" fill="#65553c" />
-          <g stroke="#2e2517" strokeWidth="4" strokeLinecap="round">
-            <path d="M1050 290 l20 -5 M1072 295 l18 -6 M1114 295 l20 -5 M1138 290 l16 -3" />
+          <path d="M1032 300 L1152 300" stroke="#33291c" strokeWidth="11" strokeLinecap="round" />
+          <path d="M1046 308 L1028 336 M1092 310 L1092 340 M1138 308 L1156 336" stroke="#33291c" strokeWidth="8" strokeLinecap="round" />
+          <ellipse cx="1092" cy="293" rx="70" ry="13" fill="#42351f" />
+          <ellipse cx="1092" cy="288" rx="58" ry="10" fill="#5f4e35" />
+          <ellipse cx="1092" cy="286" rx="40" ry="7" fill="#6e5a3f" />
+          <g stroke="#2b2114" strokeWidth="4" strokeLinecap="round">
+            <path d="M1044 291 l22 -6 M1068 296 l20 -7 M1100 296 l22 -6 M1128 292 l18 -4 M1058 283 l18 -3 M1112 283 l18 -3" />
           </g>
-          <path d="M1042 278 q50 -18 100 0" stroke="#7d6a49" strokeWidth="5" fill="none" opacity={0.85} />
+          <path d="M1036 276 q56 -20 112 0" stroke="#8a744e" strokeWidth="6" fill="none" opacity={0.9} />
+          <circle cx="1092" cy="330" r="5" fill="#ffb45e" opacity={0.9} />
         </g>
 
         {/* Bridge to the harbor + ships + right waterfall */}

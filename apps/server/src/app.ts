@@ -1099,9 +1099,9 @@ export function createApp(world: World) {
   api.get("/dragon/bestiary", (c) => {
     const player = c.get("player");
     if (!player) return err(c, "UNAUTHORIZED", "login required", 401);
-    const entries = [...world.bestiary.entries()]
-      .filter(([key]) => key.startsWith(`${player.id}:`))
-      .map(([, value]) => value);
+    // DW2.1 P3: entries carry lastSeen provenance (camp tile + dispatch)
+    // derived from the player's own victory reports.
+    const entries = world.bestiaryEntriesFor(player.id);
     return c.json({ entries });
   });
 
@@ -1358,8 +1358,12 @@ export function createApp(world: World) {
     if (!player) return err(c, "UNAUTHORIZED", "login required", 401);
     const inv = world.inventory.get(player.id) ?? {};
     const clues = getDragonClues();
+    // DW2.1 P3: only clues actually recovered. The generic dragon_clue
+    // counter increments on EVERY grant, so the old filter made all four
+    // clue types appear after the first find — a sign the player had not
+    // earned, shown as "0 recovered" in the Watch.
     const collected = clues
-      .filter((clue) => (inv[clue.id] ?? 0) > 0 || (inv["dragon_clue"] ?? 0) > 0)
+      .filter((clue) => (inv[clue.id] ?? 0) > 0)
       .map((clue) => ({
         id: clue.id,
         name: clue.name,

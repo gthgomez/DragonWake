@@ -108,6 +108,26 @@ describe("the authored Scar encounter", () => {
     expect(Object.values(dive.losses ?? {}).reduce((a: number, b) => a + (b as number), 0)).toBeGreaterThan(0);
   });
 
+  it("DW2.1 P4 parity: the preview warning is true iff the troops are SENT", () => {
+    // Web preview (lib/scar.ts) warns "covered" for {levy:10, bowman:10}
+    // even when 20 men-at-arms sit in reserve — because they never deploy.
+    // Server side of that contract: the sent company survives anchored,
+    // and only actually sending the men-at-arms breaks beat 1.
+    const sent = scoreTerritoryEncounter({ levy: 10, bowman: 10 });
+    expect(sent.outcome).toBe("survived");
+    expect(sent.phases[0]!.summary).toMatch(/anchored spears/);
+    const withMaA = scoreTerritoryEncounter({
+      levy: 10,
+      bowman: 10,
+      man_at_arms: 20,
+    });
+    expect(withMaA.phases[0]!.summary).toMatch(/unanchored/);
+    expect(Object.values(withMaA.phases[0]!.losses ?? {}).reduce(
+      (a: number, b) => a + (b as number),
+      0,
+    )).toBeGreaterThan(0);
+  });
+
   it("routes loose unanchored companies", () => {
     const r = scoreTerritoryEncounter({ light_cavalry: 30, man_at_arms: 10 });
     expect(r.outcome).toBe("routed");
