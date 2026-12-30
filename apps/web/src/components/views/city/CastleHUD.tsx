@@ -236,7 +236,14 @@ export const CastleHUD = memo(function CastleHUD({
           <span>Objectives</span>
         </button>
 
-        <span className="hud2-watch" data-testid="dragon-watch-panel" aria-label="Dragon Watch">
+        <button
+          type="button"
+          className="hud2-watch"
+          data-testid="dragon-watch-panel"
+          aria-label="Dragon Watch — open dragon knowledge"
+          title="Open the Bestiary and dragon evidence in Knowledge"
+          onClick={() => onTabChange("knowledge")}
+        >
           <Icon name="dragon" size={18} />
           <span>
             <strong>Dragon Watch</strong>{" "}
@@ -244,7 +251,7 @@ export const CastleHUD = memo(function CastleHUD({
               ? `L${dragonWatchLevel} · records sign evidence`
               : "not raised — build it to record evidence"}
           </span>
-        </span>
+        </button>
 
         <button
           type="button"

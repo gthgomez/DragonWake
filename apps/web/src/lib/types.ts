@@ -157,7 +157,7 @@ export type Commander = {
 export type MapData = {
   mapW?: number;
   mapH?: number;
-  camps: { id: string; x: number; y: number; level: number; band?: string }[];
+  camps: { id: string; x: number; y: number; level: number; band?: string; scoutedAt?: number | null }[];
   wilderness: {
     id: string;
     x: number;
@@ -166,7 +166,10 @@ export type MapData = {
     resourceType: string;
     benefit?: { kind: string; label: string; description: string; amount: number };
     ownerPlayerId: string | null;
+    scoutedAt?: number | null;
   }[];
+  /** The owning player's own map features (e.g. the Fen Crossing). */
+  crossings?: { id: string; kind: string; x: number; y: number; state: string }[];
   cities: {
     id: string;
     x: number;

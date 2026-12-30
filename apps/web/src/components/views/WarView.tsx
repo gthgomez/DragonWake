@@ -283,6 +283,31 @@ export function WarView({
                   )}
                 </div>
 
+                {/* DW2.0 P2: what changed, and the next legal choice — at the
+                    destination, not buried in a toast. */}
+                {(() => {
+                  const yourLosses = youAtk ? b?.losses?.attacker : b?.losses?.defender;
+                  const lostAny = Object.values(yourLosses ?? {}).some((n) => (n ?? 0) > 0);
+                  const next = isScout
+                    ? "Next: this intelligence ages — march on the position soon, or scout again."
+                    : lost
+                      ? "Next: replace the fallen companies at your Muster, then scout before you return."
+                      : won && r.result?.type === "occupy"
+                        ? "Next: put the new holding to work from your Lands."
+                        : won
+                          ? "Next: claim a nearby wilderness for income, or push to a harder camp."
+                          : null;
+                  return next ? (
+                    <p className="rpt-next muted tiny" data-testid="report-next-step">
+                      <strong>{next}</strong>
+                    </p>
+                  ) : lostAny ? (
+                    <p className="rpt-next muted tiny" data-testid="report-next-step">
+                      <strong>Next: replace the fallen companies at your Muster.</strong>
+                    </p>
+                  ) : null;
+                })()}
+
                 {target && target.x !== undefined && target.y !== undefined && (
                   <button
                     type="button"

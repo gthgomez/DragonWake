@@ -88,6 +88,25 @@ function LeafGlyph() {
   );
 }
 
+function FordGlyph() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="map-glyph-svg"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M2 9c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.6 5-.5" />
+      <path d="M2 14c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.6 5-.5" />
+      <path d="M9 9V4M15 9V4M9 4h6" />
+    </svg>
+  );
+}
+
 function WildGlyph({ resourceType }: { resourceType: string }) {
   if (resourceType === "quarry") {
     return (
@@ -260,6 +279,60 @@ export function RealmMap({
     return [...byTarget.values()];
   }, [marches, mapData, mapFocus, now]);
 
+  // Settlement roads (DW2.0 P2): each settlement links to its nearest
+  // neighbour in view — real positions only, connecting the realm's places
+  // instead of leaving isolated squares. Forest pines mark the heavily
+  // wooded ground variants so woodland reads across tile boundaries.
+  const roads = useMemo(() => {
+    const cities = mapData.cities;
+    const seen = new Set<string>();
+    const out: { key: string; x1: number; y1: number; x2: number; y2: number }[] = [];
+    for (const c of cities) {
+      let best: ((typeof cities)[number]) | null = null;
+      let bestD = Infinity;
+      for (const o of cities) {
+        if (o.id === c.id) continue;
+        const d = (o.x - c.x) ** 2 + (o.y - c.y) ** 2;
+        if (d < bestD) { bestD = d; best = o; }
+      }
+      if (!best) continue;
+      const key = [c.id, best.id].sort().join("|");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({
+        key,
+        x1: c.x - mapFocus.x0 + 0.5,
+        y1: c.y - mapFocus.y0 + 0.5,
+        x2: best.x - mapFocus.x0 + 0.5,
+        y2: best.y - mapFocus.y0 + 0.5,
+      });
+    }
+    return out;
+  }, [mapData.cities, mapFocus]);
+
+  const forestPines = useMemo(() => {
+    const out: { key: string; d: string }[] = [];
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        const x = mapFocus.x0 + col;
+        const y = mapFocus.y0 + row;
+        if (groundVariant(x, y) !== 2) continue;
+        const h = terrainHash(x * 3 + 1, y * 5 + 2);
+        const px = col + 0.28 + (h % 40) / 100;
+        const py = row + 0.72 - (h % 30) / 200;
+        const s = 0.16 + (h % 10) / 160;
+        out.push({
+          key: `${x},${y}`,
+          d: `M${px} ${py - s * 2.2} L${px + s} ${py} L${px - s} ${py} Z`,
+        });
+      }
+    }
+    return out;
+  }, [cols, rows, mapFocus]);
+
+  const crossingAtTile = (x: number, y: number) =>
+    mapData.crossings?.find((c) => c.x === x && c.y === y) ?? null;
+
   return (
     <>
       <div
@@ -313,6 +386,11 @@ export function RealmMap({
                   mine ? ", your settlement" : ""
                 }`;
               }
+              const crossing = crossingAtTile(x, y);
+              if (crossing) {
+                cls.push("map-crossing-tile");
+                label += `, Fen Crossing — ${crossing.state === "sanctuary" ? "sanctuary ground" : "the ford is held by the Fen Wyrm"}`;
+              }
               if (worldW !== null && x === 0) cls.push("map-edge-w");
               if (worldH !== null && y === 0) cls.push("map-edge-n");
               if (worldW !== null && x === worldW - 1) cls.push("map-edge-e");
@@ -347,6 +425,11 @@ export function RealmMap({
                       <span className="map-badge" title={t.camp.band ?? campLabel(t.camp.level)}>{t.camp.level}</span>
                     </>
                   )}
+                  {crossing && (
+                    <span className="map-glyph map-glyph-ford">
+                      <FordGlyph />
+                    </span>
+                  )}
                   {t.kind === "wild" && <WildGlyph resourceType={t.wild.resourceType} />}
                   {t.kind === "city" && (
                     <span
@@ -363,7 +446,7 @@ export function RealmMap({
           })}
         </div>
 
-        {marks.length > 0 && (
+        {(
           <>
             <svg
               className="map-paths"
@@ -372,6 +455,12 @@ export function RealmMap({
               aria-hidden="true"
               focusable="false"
             >
+              {forestPines.map((p) => (
+                <path key={`pine-${p.key}`} className="map-forest-pine" d={p.d} />
+              ))}
+              {roads.map((r) => (
+                <line key={`road-${r.key}`} className="map-road" x1={r.x1} y1={r.y1} x2={r.x2} y2={r.y2} />
+              ))}
               {marks.flatMap((mark) =>
                 mark.paths.map((p) => {
                   const x1 = p.ox - mapFocus.x0 + 0.5;

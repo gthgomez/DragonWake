@@ -422,6 +422,15 @@ export function RealmView({
                     : "grave — wyrm-scarred and deadly"}{" "}
                 · rough position {selectedTile.x}, {selectedTile.y}
               </p>
+              <p className="muted tiny" data-testid="camp-scout-age">
+                {selectedInfo.camp.scoutedAt
+                  ? `Your scouts reported this camp ${fmtEta(Math.max(0, Date.now() - selectedInfo.camp.scoutedAt))} ago — the garrison may have changed since.${
+                      Date.now() - selectedInfo.camp.scoutedAt > 30 * 60_000
+                        ? " That report is stale; scout again before marching."
+                        : ""
+                    }`
+                  : "No scout report on this camp yet — send scouts to learn its defenders before committing an army."}
+              </p>
             </>
           )}
           {selectedInfo.kind === "wild" && (
@@ -439,6 +448,12 @@ export function RealmView({
                   : "unclaimed — sending settlers will bring its bounty home"}{" "}
                 · position {selectedTile.x}, {selectedTile.y}
               </p>
+              {selectedInfo.wild.scoutedAt ? (
+                <p className="muted tiny">
+                  Your scouts last reported here{" "}
+                  {fmtEta(Math.max(0, Date.now() - selectedInfo.wild.scoutedAt))} ago.
+                </p>
+              ) : null}
             </>
           )}
           {selectedInfo.kind === "city" && (
@@ -457,7 +472,21 @@ export function RealmView({
             </>
           )}
           {selectedInfo.kind === "empty" && (
-            <h3>Open country</h3>
+            <>
+              <h3>Open country</h3>
+              {mapData?.crossings?.find(
+                (c) => c.x === selectedTile.x && c.y === selectedTile.y,
+              ) ? (
+                <p className="muted tiny" data-testid="fen-crossing-detail">
+                  <strong>The Fen Crossing.</strong>{" "}
+                  {mapData.crossings!.find(
+                    (c) => c.x === selectedTile.x && c.y === selectedTile.y,
+                  )!.state === "sanctuary"
+                    ? "Sanctuary ground — the Fen Wyrm may now accept pact terms. Manage the pact from your Castle (Brinehold governs the ford)."
+                    : "The Fen Wyrm holds this ford. Observe it, survey the crossing, and yield the spawning bank from your Castle before offering terms — stationing the wyrm here guards the crossing but leaves its home waters unguarded."}
+                </p>
+              ) : null}
+            </>
           )}
         </div>
       )}

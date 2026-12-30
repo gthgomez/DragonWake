@@ -463,3 +463,52 @@ describe("knowledge fen silt", () => {
     expect(k.evidence.length).toBeGreaterThan(3);
   });
 });
+
+/**
+ * DW2.0 P4: the ford is a local negotiation, not shared state. The owner
+ * sees and stations their wyrm; a rival/a stranger sees neither the
+ * crossing feature nor the pact, and stationing changes the owner's world
+ * (chronicle + verb) exclusively — at no resource cost, with exposure as
+ * the real consequence.
+ */
+describe("Fen ford visibility and stationing consequences (P4)", () => {
+  it("shows the crossing only to its owner and stations exclusively", () => {
+    const w = world();
+    const a = w.createGuest("FordOwner", "northern_kingdom");
+    const b = w.createGuest("FordStranger", "mountain_realm");
+    const { fen, crossing } = fullJourney(w, a.player.id);
+    w.observeLivingDragon(a.player.id, fen.id);
+    w.surveyFenCrossing(a.player.id);
+    w.yieldSpawningBank(a.player.id);
+    w.codifyDragonKnowledge(a.player.id, FEN_SILT);
+    const pact = w.pactLocalFenWyrm(a.player.id);
+
+    // Owner view: crossing + pacted wyrm visible in both surfaces.
+    expect(w.livingState(a.player.id).crossings).toHaveLength(1);
+    const ownerMap = w.mapViewport(crossing.x - 2, crossing.y - 2, crossing.x + 2, crossing.y + 2, a.player.id);
+    expect(ownerMap.crossings).toHaveLength(1);
+    expect(ownerMap.crossings[0]!.state).toBe("sanctuary");
+
+    // Stranger view: no crossing feature, no wyrm, no verb leak.
+    expect(w.livingState(b.player.id).crossings).toHaveLength(0);
+    expect(w.livingState(b.player.id).dragons).toHaveLength(0);
+    const strangerMap = w.mapViewport(crossing.x - 2, crossing.y - 2, crossing.x + 2, crossing.y + 2, b.player.id);
+    expect(strangerMap.crossings).toHaveLength(0);
+    expect(() => w.stationLocalFenWyrm(b.player.id, "ford")).toThrow();
+
+    // Stationing: free of resource cost; the consequence is exposure,
+    // recorded in the wyrm's chronicle and the verb flag.
+    const brine = w.citiesForPlayer(a.player.id).find((c) => c.kind === "brinehold")!;
+    const before = { ...brine.resources };
+    w.stationLocalFenWyrm(a.player.id, "ford");
+    expect(w.citiesForPlayer(a.player.id).find((c) => c.kind === "brinehold")!.resources).toEqual(before);
+    expect(w.dragonIndividuals.get(fen.id)!.locationKind).toBe("ford");
+    expect(pact.verb.stationed).toBe(true);
+    expect(w.livingState(a.player.id).dragons.find((d) => d.id === fen.id)?.chronicle?.length).toBeGreaterThan(0);
+
+    // Recall restores home waters and lifts the blockade state.
+    w.stationLocalFenWyrm(a.player.id, "home");
+    expect(w.dragonIndividuals.get(fen.id)!.locationKind).toBe("home_waters");
+    expect(pact.verb.stationed).toBe(false);
+  });
+});

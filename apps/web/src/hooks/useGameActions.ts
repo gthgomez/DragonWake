@@ -368,16 +368,40 @@ export function useGameActions(deps: UseGameActionsDeps) {
     });
   }
 
-  async function faceScarEncounter(composition: Record<string, number>) {
-    if (!token) return;
+  async function faceScarEncounter(
+    composition: Record<string, number>,
+  ): Promise<{
+    outcome: string;
+    charterEarned: boolean;
+    behaviors: Array<{ behavior: string; summary: string; losses?: Record<string, number> }>;
+  } | null> {
+    if (!token) return null;
+    let staged: {
+      outcome: string;
+      charterEarned: boolean;
+      behaviors: Array<{ behavior: string; summary: string; losses?: Record<string, number> }>;
+    } | null = null;
     await run("The Scar is faced", async () => {
-      await api("/api/v1/dragon/scar-encounter", token, {
-        method: "POST",
-        body: JSON.stringify({ composition }),
-      });
+      const res = await api<{ outcome: string; reportId: string; charterEarned: boolean }>(
+        "/api/v1/dragon/scar-encounter",
+        token,
+        {
+          method: "POST",
+          body: JSON.stringify({ composition }),
+        },
+      );
+      staged = { outcome: res.outcome, charterEarned: res.charterEarned, behaviors: [] };
+      // The staged replay reads the server's own report beats — the client
+      // narrates only what the authoritative resolution recorded.
+      const report = await api<{ result?: { behaviors?: typeof staged.behaviors } }>(
+        `/api/v1/reports/${res.reportId}`,
+        token,
+      ).catch(() => null);
+      if (report?.result?.behaviors) staged.behaviors = report.result.behaviors;
       await refreshMe(token);
       await refreshKnowledge();
     });
+    return staged;
   }
 
   async function nameHatchling(name: string) {

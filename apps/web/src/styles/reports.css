@@ -375,3 +375,11 @@
 .clue-plate-mark { display: block; color: var(--border-ornate-strong); font-size: 1.25rem; }
 .clue-rare { border-color: rgba(199, 139, 80, 0.75); }
 @media (max-width: 560px) { .dragon-presence { grid-template-columns: 78px 1fr; padding: 0.65rem; } .dragon-presence-art { transform: scale(0.78); transform-origin: center left; } }
+
+/* DW2.0 P3: Scar staging */
+.scar-preview { border: 1px solid rgba(185,141,74,.45); border-radius: 8px; padding: .5rem .7rem; margin: .4rem 0; background: rgba(20,16,10,.6); }
+.scar-staging { border: 1px solid rgba(159,216,232,.4); border-radius: 8px; padding: .55rem .75rem; margin: .5rem 0; background: rgba(12,20,24,.75); }
+.scar-staging-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.scar-beats { margin: .4rem 0 .4rem 1.1rem; padding: 0; }
+.scar-beats li { margin: .25rem 0; }
+.rpt-next { margin: .35rem 0 0; }

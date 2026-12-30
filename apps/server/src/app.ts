@@ -552,7 +552,7 @@ export function createApp(world: World) {
     const y0 = Number(c.req.query("y0") ?? 0);
     const x1 = Number(c.req.query("x1") ?? 39);
     const y1 = Number(c.req.query("y1") ?? 39);
-    return c.json(world.mapViewport(x0, y0, x1, y1));
+    return c.json(world.mapViewport(x0, y0, x1, y1, player.id));
   });
 
   api.get("/map/tile", (c) => {

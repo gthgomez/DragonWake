@@ -578,14 +578,46 @@ export function CastleView({
           <div className="eyebrow">River pact</div>
           <h3>{fen.epithet}</h3>
           <p className="muted tiny">
-            {fen.relationship === "pacted" ? "Pacted, not owned." : fen.relationship} · {fen.locationKind}
-            {fen.locationKind === "ford" ? " — Brinehold's home waters are unguarded." : " — the wyrm coils at home waters."}
+            {fen.relationship === "pacted" ? "Pacted, not owned." : fen.relationship} ·{" "}
+            {fen.locationKind === "ford"
+              ? "Stationed at the Fen Crossing — the ford is held, but Brinehold's home waters are unguarded while the wyrm is away."
+              : "The wyrm coils at home waters — the crossing is an ordinary ford and the blockade is lifted."}
           </p>
           {fen.relationship === "pacted" && (
-            <div className="roost-actions">
-              <button type="button" onClick={() => void stationFenWyrm?.("ford")}>Station at the ford</button>
-              <button type="button" onClick={() => void stationFenWyrm?.("home")}>Return to home waters</button>
-            </div>
+            <>
+              <p className="muted tiny">
+                Stationing costs no stores — the price is exposure: what the
+                wyrm guards, it cannot also guard at home. Recall it and the
+                ford opens again. The pact is a local negotiation with this
+                wyrm, distinct from your named Vale Drake at the capital.
+              </p>
+              <div className="roost-actions">
+                <button
+                  type="button"
+                  disabled={fen.locationKind === "ford"}
+                  onClick={() => void stationFenWyrm?.("ford")}
+                >
+                  {fen.locationKind === "ford" ? "At the ford now" : "Station at the ford"}
+                </button>
+                <button
+                  type="button"
+                  disabled={fen.locationKind !== "ford"}
+                  onClick={() => void stationFenWyrm?.("home")}
+                >
+                  Return to home waters
+                </button>
+              </div>
+              {fen.chronicle?.length > 0 && (
+                <div className="chronicle" data-testid="fen-chronicle">
+                  <strong>Wyrm chronicle</strong>
+                  <ul>
+                    {fen.chronicle.slice(-4).reverse().map((ev: any) => (
+                      <li key={ev.id}>{ev.summary}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
           )}
         </section>
       )}

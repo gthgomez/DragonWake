@@ -203,9 +203,13 @@
   border: 1px solid rgba(120, 160, 140, 0.45);
   border-radius: 999px;
   color: #cfe3d2;
+  background: rgba(120, 160, 140, 0.08);
   font-family: var(--font-body, "EB Garamond", serif);
   font-size: 0.9rem;
+  cursor: pointer;
 }
+
+.hud2-watch:hover { border-color: #9fd8b0; color: #eafff0; }
 
 .hud2-keep-btn {
   margin-left: auto;

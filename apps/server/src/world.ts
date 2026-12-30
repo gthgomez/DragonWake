@@ -4323,7 +4323,7 @@ export class World {
     return { itemId, effect: { type, seconds }, applied };
   }
 
-  mapViewport(x0: number, y0: number, x1: number, y1: number) {
+  mapViewport(x0: number, y0: number, x1: number, y1: number, playerId?: string) {
     const cities = [...this.cities.values()]
       .filter(
         (c) => c.mapX >= x0 && c.mapX <= x1 && c.mapY >= y0 && c.mapY <= y1,
@@ -4336,9 +4336,24 @@ export class World {
         name: c.name,
         playerId: c.playerId,
       }));
+    // Scout age (DW2.0 P2): the newest scout report this player holds for a
+    // tile. Derived from persisted reports, so it survives reload — a
+    // returning player can see how old their intelligence is before acting.
+    const scoutedAtByTile = new Map<string, number>();
+    if (playerId) {
+      for (const r of this.reports.values()) {
+        if (r.attackerPlayerId !== playerId) continue;
+        const res = r.result as { type?: string; target?: { x?: number; y?: number } };
+        if (res.type !== "scout" || !res.target) continue;
+        const key = `${res.target.x},${res.target.y}`;
+        const prev = scoutedAtByTile.get(key) ?? 0;
+        if (r.createdAt > prev) scoutedAtByTile.set(key, r.createdAt);
+      }
+    }
+    const scoutedAt = (x: number, y: number) => scoutedAtByTile.get(`${x},${y}`) ?? null;
     const camps = [...this.camps.values()]
       .filter((c) => c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1)
-      .map((c) => ({ id: c.id, x: c.x, y: c.y, level: c.level, band: campBand(c.level) }));
+      .map((c) => ({ id: c.id, x: c.x, y: c.y, level: c.level, band: campBand(c.level), scoutedAt: scoutedAt(c.x, c.y) }));
     const wilderness = [...this.wilderness.values()]
       .filter((w) => w.x >= x0 && w.x <= x1 && w.y >= y0 && w.y <= y1)
       .map((w) => ({
@@ -4349,8 +4364,20 @@ export class World {
         resourceType: w.resourceType,
         benefit: wildernessBenefit(w),
         ownerPlayerId: w.ownerPlayerId,
+        scoutedAt: scoutedAt(w.x, w.y),
       }));
-    return { x0, y0, x1, y1, mapW: MAP_W, mapH: MAP_H, cities, camps, wilderness };
+    // Only the owning player's crossing features — another lord's ford
+    // state is not theirs to see (DW2.0 P4 visibility).
+    const crossings = playerId
+      ? [...this.mapFeatures.values()]
+          .filter(
+            (f) =>
+              f.ownerPlayerId === playerId &&
+              f.x >= x0 && f.x <= x1 && f.y >= y0 && f.y <= y1,
+          )
+          .map((f) => ({ id: f.id, kind: f.kind, x: f.x, y: f.y, state: f.state }))
+      : [];
+    return { x0, y0, x1, y1, mapW: MAP_W, mapH: MAP_H, cities, camps, wilderness, crossings };
   }
 }
 
