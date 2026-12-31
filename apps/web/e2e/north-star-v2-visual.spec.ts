@@ -280,7 +280,8 @@ test.describe("North Star V2 — Castle settlement", () => {
     }
     await page.getByText(/Stage 4 of 4/).waitFor({ timeout: 30_000 });
     await page.getByTestId("face-the-scar").click({ force: true });
-    await page.getByText(/The charter is earned/).waitFor({ timeout: 30_000 });
+    // DW23 P0: banner is gated behind the staged beats; scope to it.
+    await page.locator(".expedition-complete").waitFor({ timeout: 30_000 });
 
     await page.getByRole("button", { name: "Castle", exact: true }).click();
     await page.getByTestId("capital-roost").waitFor({ timeout: 20_000 });
