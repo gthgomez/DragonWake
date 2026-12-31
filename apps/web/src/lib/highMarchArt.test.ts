@@ -9,6 +9,7 @@ import {
   HIGHMARCH_UNITS,
   commanderArtSrc,
   dragonArtSrc,
+  encounterIdentity,
   fieldArtForTile,
   highMarchBuildingArt,
   iconArtSrc,
@@ -105,6 +106,30 @@ describe("dragon poses", () => {
     expect(dragonArtSrc({ lifeStage: "wyrmling", pose: "flight" })).toContain("wyrmling-flight.png");
     expect(dragonArtSrc({ lifeStage: "wyrmling", physicalState: "wounded", pose: "flight" })).toContain("wyrmling-flight.png");
     expect(dragonArtSrc({ lifeStage: "hatchling", pose: "rest" })).toContain("hatchling-rest.png");
+  });
+
+  it("DW23 P0: injury takes precedence over the guard pose", () => {
+    expect(dragonArtSrc({ lifeStage: "hatchling", physicalState: "wounded", pose: "guard" })).toContain("hatchling-injured.png");
+    expect(dragonArtSrc({ lifeStage: "wyrmling", physicalState: "wounded", pose: "guard" })).toContain("wyrmling-injured.png");
+    expect(dragonArtSrc({ lifeStage: "wyrmling", pose: "guard" })).toContain("wyrmling-guard.png");
+  });
+
+  it("DW23 P0: the Scar adult is a distinct grown drake, never hatchling flight", () => {
+    expect(dragonArtSrc({ archetype: "scar_adult", lifeStage: "adult", pose: "flight" })).toContain("vale_drake_master.png");
+    expect(dragonArtSrc({ lifeStage: "adult" })).toContain("vale_drake_master.png");
+  });
+
+  it("DW23 P0: encounter identity is explicit; 'defender' never selects Fen art", () => {
+    const camp = encounterIdentity({ type: "attack", battle: { winner: "defender", losses: { defender: { levy: 3 } } } });
+    expect(camp.archetype).not.toBe("fen_wyrm");
+    const scar = encounterIdentity({ type: "dragon_encounter", encounterId: "dragon_scar", archetypeId: "scar_adult", lifeStage: "adult" });
+    expect(scar.archetype).toBe("scar_adult");
+    // Historical reports without identity fields: authored behavior ids only.
+    const historical = encounterIdentity({ type: "dragon_encounter", behaviors: [{ behavior: "wing_rush" }, { behavior: "vane_dive" }] });
+    expect(historical.archetype).toBe("scar_adult");
+    const fen = encounterIdentity({ archetypeId: "fen_wyrm" });
+    expect(fen.archetype).toBe("fen_wyrm");
+    expect(encounterIdentity(null).archetype).toBe("signature");
   });
 
   it("never gives the Fen Wyrm the signature hatchling's poses", () => {

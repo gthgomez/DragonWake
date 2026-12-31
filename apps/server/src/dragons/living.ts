@@ -573,6 +573,12 @@ export function resolveDragonTerritoryEncounter(
   const report = world.recordStandaloneReport(playerId, {
     kind: "dragon_scar_encounter",
     type: "dragon_encounter",
+    // DW23 P0: explicit encounter identity (compatibly additive). Clients
+    // must use these fields — never substring-scan the serialized report,
+    // where the ordinary word "defender" contains "fen".
+    encounterId: "dragon_scar",
+    archetypeId: "scar_adult",
+    lifeStage: "adult",
     outcome: resolution.outcome,
     behaviors: resolution.phases.map((p) => ({
       behavior: p.behavior,

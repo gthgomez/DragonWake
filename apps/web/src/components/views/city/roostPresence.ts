@@ -56,9 +56,11 @@ export function dragonSceneArt(dragon: {
 /**
  * A hatchling reads visibly smaller in the roost than a grown dragon.
  * DW22: the wyrmling's authored pose is tall — at scale 1 its head left
- * the scene frame (measured in capture). 0.72 keeps the whole grown
- * dragon on the nest while staying clearly larger than the hatchling.
+ * the scene frame (measured in capture). DW23 P3: 0.72 still grazed the
+ * portrait scene top in the PR #25 review;
+ * 0.62 keeps the whole grown dragon on the nest with headroom, while
+ * staying clearly larger than the hatchling.
  */
 export function dragonSceneScale(lifeStage?: string | null): number {
-  return lifeStage === "hatchling" ? 0.55 : 0.72;
+  return lifeStage === "hatchling" ? 0.55 : 0.62;
 }

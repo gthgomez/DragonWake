@@ -305,7 +305,11 @@ export function terrainArtSrc(variant: "capital" | "brinehold"): string {
 }
 
 export type DragonPose = "rest" | "flight" | "guard" | "alert" | "coil" | "swim" | "roost" | "portrait";
-export type DragonArchetype = "signature" | "fen_wyrm";
+export type DragonArchetype = "signature" | "fen_wyrm" | "scar_adult";
+
+/** DW23 P0: the Scar adult is a distinct, grown drake — never the player's
+ * hatchling poses. Art is the repo's original Vale Drake master. */
+export const SCAR_ADULT_ART = "/art/dragons/vale_drake/vale_drake_master.png";
 
 /**
  * One dragon identity across scene, card and reports. Pose is chosen from
@@ -322,6 +326,9 @@ export function dragonArtSrc(opts: {
   if (!highMarchEnabled()) return undefined;
   const wounded = opts.physicalState === "wounded";
   const pose = opts.pose ?? "roost";
+  if (opts.archetype === "scar_adult" || opts.lifeStage === "adult") {
+    return SCAR_ADULT_ART;
+  }
   if (opts.archetype === "fen_wyrm") {
     const rel = pose === "guard" ? "art/wyrm/fen-guard.png"
       : pose === "swim" ? "art/wyrm/fen-swim.png"
@@ -331,7 +338,10 @@ export function dragonArtSrc(opts: {
     return `${BASE}/${rel}`;
   }
   const stage = opts.lifeStage === "hatchling" ? "hatchling" : "wyrmling";
-  if (wounded && (pose === "roost" || pose === "rest" || pose === "portrait")) {
+  // DW23 P0: injury takes precedence over the guard pose everywhere the
+  // dragon is at rest/read (scene, roost card, portrait, study). Flight is
+  // motion, not rest — a wounded dragon departing still reads as flying.
+  if (wounded && (pose === "roost" || pose === "rest" || pose === "portrait" || pose === "guard")) {
     return `${BASE}/art/wyrm/${stage}-injured.png`;
   }
   switch (pose) {
@@ -341,6 +351,45 @@ export function dragonArtSrc(opts: {
     case "portrait": return `${BASE}/art/wyrm/${stage}.png`;
     default: return `${BASE}/art/wyrm/${stage}.png`;
   }
+}
+
+/**
+ * DW23 P0: explicit encounter identity from server fields only. Ordinary
+ * words must never select art by substring — "defender" contains "fen",
+ * so scanning the serialized report for /fen/i picked Fen art for camps
+ * the player defended. Historical Scar reports (pre-identity fields) are
+ * recognised by their authored behavior ids, nothing else.
+ */
+export function encounterIdentity(result: Record<string, unknown> | null | undefined): {
+  archetype: DragonArchetype;
+  lifeStage: string;
+  encounterId: string | null;
+} {
+  const encounterId = typeof result?.encounterId === "string" ? result.encounterId : null;
+  const archetypeId = typeof result?.archetypeId === "string" ? result.archetypeId : null;
+  const behaviors = Array.isArray(result?.behaviors) ? result.behaviors : [];
+  const behaviorIds = behaviors.map((b) => String((b as { behavior?: unknown })?.behavior ?? ""));
+  const isScarBehaviors = behaviorIds.some((id) =>
+    ["wing_rush", "vane_dive", "breaking_pressure"].includes(id),
+  );
+  if (archetypeId === "fen_wyrm" || encounterId === "fen_wyrm") {
+    return { archetype: "fen_wyrm", lifeStage: "adult", encounterId };
+  }
+  if (archetypeId === "scar_adult" || encounterId === "dragon_scar" || isScarBehaviors) {
+    return { archetype: "scar_adult", lifeStage: "adult", encounterId: encounterId ?? "dragon_scar" };
+  }
+  return { archetype: "signature", lifeStage: "wyrmling", encounterId };
+}
+
+/**
+ * DW23 P0/P3: civilian job sprites (kit elites folder). These are townsfolk
+ * and working animals, not roster units — they must never enter
+ * HIGHMARCH_UNITS or the muster. Consumers: SceneAmbient visible jobs.
+ */
+export function civilianArtSrc(key: string): string | undefined {
+  if (!highMarchEnabled()) return undefined;
+  const rel = `art/elites/${key}.png`;
+  return HIGHMARCH_DIMS[rel] ? `${BASE}/${rel}` : undefined;
 }
 
 /** Village scenery used by the ambient layer (cart, sailboat, beacon…). */

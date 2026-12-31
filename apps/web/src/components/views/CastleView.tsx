@@ -460,11 +460,14 @@ export function CastleView({
                         archetype: "signature",
                         lifeStage: signature.lifeStage,
                         physicalState: signature.physicalState,
-                        // Guard-harness dragons at home read alert, not asleep.
+                        // Guard-harness dragons at home read alert, not asleep —
+                        // but DW23 P0: injury always wins over the guard pose.
                         pose:
-                          signature.harness === "guard_harness" && !signature.roostEmpty
-                            ? "guard"
-                            : "roost",
+                          signature.physicalState === "wounded"
+                            ? "roost"
+                            : signature.harness === "guard_harness" && !signature.roostEmpty
+                              ? "guard"
+                              : "roost",
                       }) ?? dragonSceneArt(signature).src
                     }
                     alt={

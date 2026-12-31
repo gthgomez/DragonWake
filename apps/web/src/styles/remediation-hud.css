@@ -124,6 +124,12 @@
 }
 
 .tabs.hud-tabs::-webkit-scrollbar { display: none; }
+/* DW23 blind playtest: fade the clipped edge so Knowledge/Settings are
+   discoverable instead of silently off-screen. */
+.tabs.hud-tabs {
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
+}
 
 .hud-tabs button {
   flex: 0 0 auto;

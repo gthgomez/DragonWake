@@ -89,6 +89,13 @@ export type BattleReport = {
     note?: string;
     /** Authored dragon territory encounter (Vision Council Round 4). */
     outcome?: string;
+    /** DW23 P0: explicit encounter identity — never substring-scan. */
+    encounterId?: string;
+    archetypeId?: string;
+    lifeStage?: string;
+    kind?: string;
+    committed?: Record<string, number>;
+    remaining?: Record<string, number>;
     behaviors?: Array<{
       behavior: string;
       summary: string;
