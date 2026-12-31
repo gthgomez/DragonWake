@@ -18,7 +18,9 @@
  * channels cut the ground, pilings and a ferry line the water, reeds and
  * extra mist replace the alpine foreground details.
  */
-import { memo } from "react";
+import { memo, useState } from "react";
+import { highMarchEnabled, terrainArtSrc } from "../../../lib/highMarchArt";
+import { SceneAmbient } from "./SceneAmbient";
 
 type SceneTerrainProps = {
   /** Kept for call-site compatibility; the perch is always drawn empty. */
@@ -59,7 +61,7 @@ function Pine({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   );
 }
 
-export const SceneTerrain = memo(function SceneTerrain({ variant = "capital" }: SceneTerrainProps) {
+const LegacySceneTerrain = memo(function LegacySceneTerrain({ variant = "capital" }: SceneTerrainProps) {
   const wetland = variant === "brinehold";
   return (
     <div className="castle-terrain-container" aria-hidden="true">
@@ -448,6 +450,35 @@ export const SceneTerrain = memo(function SceneTerrain({ variant = "capital" }: 
         <rect width="1672" height="941" fill="url(#dw-haze)" />
         <rect width="1672" height="941" fill="url(#dw-vig)" />
       </svg>
+    </div>
+  );
+});
+
+/**
+ * DW22 High March terrain: the painted valley/harbor plates ship as pure
+ * scenery (no baked controls, buildings or dragon — interactive plots,
+ * inhabitants and HUD stay live DOM above). The layered SVG above remains
+ * the instant rollback when the plate fails to load or the kit is
+ * disabled at build time (VITE_HIGHMARCH_ART=0).
+ */
+export const SceneTerrain = memo(function SceneTerrain({
+  emptyRoost,
+  variant = "capital",
+}: SceneTerrainProps) {
+  const [failed, setFailed] = useState(false);
+  if (!highMarchEnabled() || failed) {
+    return <LegacySceneTerrain emptyRoost={emptyRoost} variant={variant} />;
+  }
+  return (
+    <div className="castle-terrain-container" aria-hidden="true">
+      <img
+        className="castle-terrain-plate"
+        src={terrainArtSrc(variant)}
+        alt=""
+        draggable={false}
+        onError={() => setFailed(true)}
+      />
+      <SceneAmbient />
     </div>
   );
 });

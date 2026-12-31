@@ -35,17 +35,20 @@ describe("dragonSceneArt / dragonSceneScale", () => {
     const art = dragonSceneArt({ physicalState: "wounded" });
     expect(art.state).toBe("wounded");
     expect(art.src).toMatch(/injured/);
-    expect(art.src).not.toMatch(/roost\.png$/);
+    expect(art.src).not.toMatch(/vale_drake_roost\.png$/);
   });
 
   it("uses the healthy roost art for a healthy dragon", () => {
-    expect(dragonSceneArt({ physicalState: "healthy" }).src).toMatch(/vale_drake_roost\.png$/);
+    expect(dragonSceneArt({ physicalState: "healthy" }).src).toMatch(/wyrmling\.png$/);
     expect(dragonSceneArt({}).state).toBe("healthy");
+    expect(dragonSceneArt({ lifeStage: "hatchling" }).src).toMatch(/hatchling\.png$/);
+    expect(dragonSceneArt({ lifeStage: "hatchling", physicalState: "wounded" }).src).toMatch(/hatchling-injured\.png$/);
   });
 
   it("scales a hatchling visibly smaller than a grown dragon", () => {
     expect(dragonSceneScale("hatchling")).toBeLessThan(1);
-    expect(dragonSceneScale("wyrmling")).toBe(1);
-    expect(dragonSceneScale(undefined)).toBe(1);
+    expect(dragonSceneScale("wyrmling")).toBeGreaterThan(dragonSceneScale("hatchling"));
+    expect(dragonSceneScale("wyrmling")).toBeLessThan(1);
+    expect(dragonSceneScale(undefined)).toBe(dragonSceneScale("wyrmling"));
   });
 });
