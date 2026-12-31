@@ -1,0 +1,763 @@
+{
+  "revision": "f729e221c166bc010197ac6fdbd64e32495896bd",
+  "status": "art candidates",
+  "levels": {
+    "1-3": "stone",
+    "4-6": "bronze",
+    "7+": "gold"
+  },
+  "buildings": {
+    "forge_heart": {
+      "stone": "art/stone/forge_heart.png",
+      "bronze": "art/bronze/forge_heart.png",
+      "gold": "art/gold/forge_heart.png"
+    },
+    "habitation": {
+      "stone": "art/stone/habitation.png",
+      "bronze": "art/bronze/habitation.png",
+      "gold": "art/gold/habitation.png"
+    },
+    "barracks": {
+      "stone": "art/stone/barracks.png",
+      "bronze": "art/bronze/barracks.png",
+      "gold": "art/gold/barracks.png"
+    },
+    "archive_spire": {
+      "stone": "art/stone/archive_spire.png",
+      "bronze": "art/bronze/archive_spire.png",
+      "gold": "art/gold/archive_spire.png"
+    },
+    "rally_quay": {
+      "stone": "art/stone/rally_quay.png",
+      "bronze": "art/bronze/rally_quay.png",
+      "gold": "art/gold/rally_quay.png"
+    },
+    "command_gallery": {
+      "stone": "art/stone/command_gallery.png",
+      "bronze": "art/bronze/command_gallery.png",
+      "gold": "art/gold/command_gallery.png"
+    },
+    "lookout": {
+      "stone": "art/stone/lookout.png",
+      "bronze": "art/bronze/lookout.png",
+      "gold": "art/gold/lookout.png"
+    },
+    "skyreost": {
+      "stone": "art/stone/skyreost.png",
+      "bronze": "art/bronze/skyreost.png",
+      "gold": "art/gold/skyreost.png"
+    },
+    "rivetworks": {
+      "stone": "art/field/rivetworks-stone.png",
+      "bronze": "art/field/rivetworks-bronze.png",
+      "gold": "art/field/rivetworks-gold.png"
+    },
+    "gearfoundry": {
+      "stone": "art/stone/gearfoundry.png",
+      "bronze": "art/bronze/gearfoundry.png",
+      "gold": "art/gold/gearfoundry.png"
+    },
+    "saltvault": {
+      "stone": "art/stone/saltvault.png",
+      "bronze": "art/bronze/saltvault.png",
+      "gold": "art/gold/saltvault.png"
+    },
+    "seawall": {
+      "stone": "art/stone/seawall.png",
+      "bronze": "art/bronze/seawall.png",
+      "gold": "art/gold/seawall.png"
+    },
+    "training_camp": {
+      "stone": "art/stone/training_camp.png",
+      "bronze": "art/bronze/training_camp.png",
+      "gold": "art/gold/training_camp.png"
+    }
+  },
+  "units": {
+    "levy": "art/levies/levy.png",
+    "porter": "art/levies/porter.png",
+    "scout": "art/levies/scout.png",
+    "bowman": "art/levies/bowman.png",
+    "pikeman": "art/levies/pikeman.png",
+    "man_at_arms": "art/levies/man_at_arms.png",
+    "longbowman": "art/levies/longbowman.png",
+    "crossbowman": "art/levies/crossbowman.png",
+    "light_cavalry": "art/levies/light_cavalry.png",
+    "shieldman": "art/levies/shieldman.png",
+    "supply_wagon": "art/levies/supply_wagon.png",
+    "knight": "art/levies/knight.png",
+    "heavy_crossbowman": "art/elites/heavy_crossbowman.png",
+    "halberdier": "art/elites/halberdier.png",
+    "mounted_scout": "art/elites/mounted_scout.png",
+    "sapper": "art/elites/sapper.png",
+    "forest_ranger": "art/elites/forest_ranger.png",
+    "warhound": "art/elites/warhound.png",
+    "dragon_slayer": "art/elites/dragon_slayer.png",
+    "ballista": "art/elites/ballista.png"
+  },
+  "commanders": {
+    "aldric": "art/commanders/aldric.png",
+    "berengar": "art/commanders/berengar.png",
+    "cedric": "art/commanders/cedric.png",
+    "dunstan": "art/commanders/dunstan.png",
+    "edmund": "art/commanders/edmund.png",
+    "godfrey": "art/commanders/godfrey.png",
+    "hamond": "art/commanders/hamond.png",
+    "ivar": "art/commanders/ivar.png",
+    "jorund": "art/commanders/jorund.png",
+    "leofric": "art/commanders/leofric.png",
+    "matilda": "art/commanders/matilda.png",
+    "oswin": "art/commanders/oswin.png",
+    "ranulf": "art/commanders/ranulf.png",
+    "sigrid": "art/commanders/sigrid.png",
+    "thurstan": "art/commanders/thurstan.png",
+    "wulfric": "art/commanders/wulfric.png"
+  },
+  "files": {
+    "art/model/dragon-watch.png": {
+      "width": 340,
+      "height": 480,
+      "sha256": "671586ee85c3bcc59b963db55e50ee79d886ec3d0f8b1a055375f3854e8a51e8"
+    },
+    "art/model/homes.png": {
+      "width": 480,
+      "height": 377,
+      "sha256": "8ccee3717be9bf66d3024d7425606a01dbcafc9f3cd85889fcf22ba77328d13e"
+    },
+    "art/model/keep.png": {
+      "width": 347,
+      "height": 480,
+      "sha256": "2477ea1f6035f8b0261a77fb2de247e6c0c8f8b5b189dbd7e17160135341f458"
+    },
+    "art/gold/archive_spire.png": {
+      "width": 301,
+      "height": 354,
+      "sha256": "0feda156c0aad79c4c57c7e8debda1aed0ae5a4c2b7554c7154becec4c5356bd"
+    },
+    "art/gold/barracks.png": {
+      "width": 364,
+      "height": 274,
+      "sha256": "351fca6d326923fd6cd2436c7bcf8656384a122cf4357eff5bd895bceb56acc3"
+    },
+    "art/gold/command_gallery.png": {
+      "width": 397,
+      "height": 330,
+      "sha256": "b0c9a97e44c8168143f8d83c2aab5937bbd87423ef7d770f887a6bb4a5b41d64"
+    },
+    "art/gold/forge_heart.png": {
+      "width": 355,
+      "height": 351,
+      "sha256": "64f6648f78c27e575e234a549e116e47506ce3933668c81ce36854148c64921f"
+    },
+    "art/gold/gearfoundry.png": {
+      "width": 351,
+      "height": 327,
+      "sha256": "cd50ab20cd569eee9ca2270fc09272130e02969d6db17a85a85a37f88ef78314"
+    },
+    "art/gold/habitation.png": {
+      "width": 345,
+      "height": 280,
+      "sha256": "98e0dc01ae8e1fc955b42116659b6bfe5487cd8c0a28f8b203d5efddd3300a12"
+    },
+    "art/gold/lookout.png": {
+      "width": 230,
+      "height": 337,
+      "sha256": "10efcffaa8bb78b3dc6900d7a2b05afd7812c19b452b0b76f0d0e6502ec9c9ff"
+    },
+    "art/gold/rally_quay.png": {
+      "width": 349,
+      "height": 272,
+      "sha256": "fb9a0108ad5f1b1fbe2d099e3c56227482631af239bc03c937615f27f71a8d64"
+    },
+    "art/gold/saltvault.png": {
+      "width": 351,
+      "height": 285,
+      "sha256": "9d357f577d62f2af931c24014e826ef6df87940e14a0b8986a338fce313f9bc5"
+    },
+    "art/gold/seawall.png": {
+      "width": 363,
+      "height": 274,
+      "sha256": "3f1042345a5e0870d71fd86e14940c5dff51544f7d43cd5f36f37c0e2d5a56fc"
+    },
+    "art/gold/skyreost.png": {
+      "width": 319,
+      "height": 339,
+      "sha256": "846325ed83ea8d294a276800be4f06e3d8064072329f173700b60f4d04353449"
+    },
+    "art/gold/training_camp.png": {
+      "width": 360,
+      "height": 271,
+      "sha256": "4e39c37e14aad3e6d9d582391be610ee71bb097c26766c4a0cf5db2899605658"
+    },
+    "art/wyrm/fen-alert.png": {
+      "width": 318,
+      "height": 277,
+      "sha256": "da4578555f326ecf0389f2a97277034e29b8967860a6e193ad1d44cb1235b04d"
+    },
+    "art/wyrm/fen-coil.png": {
+      "width": 329,
+      "height": 304,
+      "sha256": "f89104520a058eb3106b3b2cc8f92117108d72ee1c93a2153ef6325a60ff7d42"
+    },
+    "art/wyrm/fen-guard.png": {
+      "width": 314,
+      "height": 329,
+      "sha256": "afc706b6077aa434a90a768eab37a331b1820bbadd17fa0bc4d774f824f95a7b"
+    },
+    "art/wyrm/fen-swim.png": {
+      "width": 360,
+      "height": 180,
+      "sha256": "1374b91d124a3c90422b08e44d9501a48f716e55b5ad344f6abf95345121517f"
+    },
+    "art/wyrm/hatchling.png": {
+      "width": 247,
+      "height": 238,
+      "sha256": "989547859a79269a17180cd0ce342d8c5454cae9b6a7c757039b66dd5f362c41"
+    },
+    "art/wyrm/hatchling-flight.png": {
+      "width": 320,
+      "height": 317,
+      "sha256": "08f3ddd02ccdf7180658e71cdf6c8a7c97cc5efba7aaf11910eb554204f5caa6"
+    },
+    "art/wyrm/hatchling-injured.png": {
+      "width": 277,
+      "height": 191,
+      "sha256": "262d6421bca08144be43db74e936ce8e90478206ee51a8485258394b3192ffa4"
+    },
+    "art/wyrm/hatchling-rest.png": {
+      "width": 281,
+      "height": 158,
+      "sha256": "4e7b31fdf6c5d9c6a8e77964a874083bfe8f5b34df45a74f8f9c1da2e868fe00"
+    },
+    "art/wyrm/wyrmling.png": {
+      "width": 279,
+      "height": 318,
+      "sha256": "3df6c0d30a08b6f43323ec430742b99434099aa2221acadddb5c210f29229709"
+    },
+    "art/wyrm/wyrmling-flight.png": {
+      "width": 348,
+      "height": 293,
+      "sha256": "cff58dedad204b39a6f87f6ae47286b42f3d60e774ac4c1b0db0329e915df0f2"
+    },
+    "art/wyrm/wyrmling-guard.png": {
+      "width": 343,
+      "height": 324,
+      "sha256": "7a736bce8427ac4c41002e076f11919718a4e597ad13fd25dfa523885a6fb20a"
+    },
+    "art/wyrm/wyrmling-injured.png": {
+      "width": 322,
+      "height": 267,
+      "sha256": "2f6d65299531207340cc6d3be86059e2ea8627643d7bce8fa01f10f65dc0810b"
+    },
+    "art/levies/bowman.png": {
+      "width": 202,
+      "height": 316,
+      "sha256": "51f686f14da145258f4ee94e61a9fbcb81feaff9dc453e376526eeee775ea91c"
+    },
+    "art/levies/crossbowman.png": {
+      "width": 174,
+      "height": 314,
+      "sha256": "f409a7b513141aa7cdeab07aa910e6a0ea37bd6fd2cb66efa50738a66885e476"
+    },
+    "art/levies/knight.png": {
+      "width": 269,
+      "height": 343,
+      "sha256": "4ade4fc9d392fee69ac93dc917644b2d0036c8a5b247dbf57534eb09bebc7bc5"
+    },
+    "art/levies/levy.png": {
+      "width": 160,
+      "height": 341,
+      "sha256": "2a53b722d39ca15679b1edc769b87bf534f79259d3143648d198d3f18ddb7de4"
+    },
+    "art/levies/light_cavalry.png": {
+      "width": 251,
+      "height": 336,
+      "sha256": "b860d477d51526c957eac107efa83878980d8ecaf9b8bb3e31be49b5c48f7dd5"
+    },
+    "art/levies/longbowman.png": {
+      "width": 175,
+      "height": 333,
+      "sha256": "8b5c4065201ec50ce98d9702253bd31827a7452067903266684c09ad013055fd"
+    },
+    "art/levies/man_at_arms.png": {
+      "width": 231,
+      "height": 320,
+      "sha256": "58ca77c7ee9e8924ae86ac92fdb80a56b552a6cfe24dcaad9512841f2190d903"
+    },
+    "art/levies/pikeman.png": {
+      "width": 156,
+      "height": 348,
+      "sha256": "ab71cb4690e7034ccb0802e4a14256b8c267182cae3c55375cd223c2565839a6"
+    },
+    "art/levies/porter.png": {
+      "width": 194,
+      "height": 317,
+      "sha256": "6b12001d95507d4cd73032db3c8c554c5eed44b4781ba2272a39aa09460826b2"
+    },
+    "art/levies/scout.png": {
+      "width": 191,
+      "height": 318,
+      "sha256": "823f8f2b90623ede15b7cef2e21f594e0cb8ed4bfb62f606e1718029661f9b38"
+    },
+    "art/levies/shieldman.png": {
+      "width": 193,
+      "height": 326,
+      "sha256": "ccdafdfb4c405de84a4ba340cfd7ba94c21aff29981a3f16eaa7a031b9eb35ed"
+    },
+    "art/levies/supply_wagon.png": {
+      "width": 338,
+      "height": 284,
+      "sha256": "4d585367e4699be40a57ee7ceb37abef7b25dec71b2cb919dd84aff9079a8bbb"
+    },
+    "art/icons/burned_livestock.png": {
+      "width": 347,
+      "height": 346,
+      "sha256": "54a934bc870f6d9ce45f5d342a60177314209f84852060b7a5f42145146267ee"
+    },
+    "art/icons/claw_marks.png": {
+      "width": 335,
+      "height": 319,
+      "sha256": "1f1d0854314c3808b67a8468ba7e621d2c570c5ce23d754e31ed1870517c6b37"
+    },
+    "art/icons/crownmark.png": {
+      "width": 318,
+      "height": 310,
+      "sha256": "b4f3d8339afafcd84f2a72fda3e2068717e64ca044ba52a07c5a0ed095cfd358"
+    },
+    "art/icons/dracolith.png": {
+      "width": 295,
+      "height": 311,
+      "sha256": "650b97ea9fb0792e8e383eaf034bebb2a82242129abca215cb6e207000ab5e4c"
+    },
+    "art/icons/dragon_bone.png": {
+      "width": 331,
+      "height": 325,
+      "sha256": "eee02af0de6fba22f78ef2e95c334a23353b98e78c9541fb34e98c7b195a7ac0"
+    },
+    "art/icons/food.png": {
+      "width": 319,
+      "height": 326,
+      "sha256": "cca9bab267ae2fdae431c66b229f360c52c4a64268c8dd7901c9a675a283e7d1"
+    },
+    "art/icons/hammer.png": {
+      "width": 325,
+      "height": 328,
+      "sha256": "7fd8234fc65c224d34b71a57504aa8d8347927ffb07edbecba9635f03cf14acb"
+    },
+    "art/icons/ore.png": {
+      "width": 336,
+      "height": 286,
+      "sha256": "339c767e7d04d534b09759ebebe04ed46fefbfd519c2a7b02b4ec0f33aa22534"
+    },
+    "art/icons/scroll.png": {
+      "width": 351,
+      "height": 287,
+      "sha256": "6cc20158b930143591529ee9103bf451ce15ecd40bcada96ccdf84ac164d63bd"
+    },
+    "art/icons/shed_scale.png": {
+      "width": 306,
+      "height": 320,
+      "sha256": "8873013e3e480020061c9e317c4c623fc71e825180d16bacdb772113df3293b3"
+    },
+    "art/icons/stone.png": {
+      "width": 329,
+      "height": 287,
+      "sha256": "d73dba02cb8f8df4748523e6a555a50908631f726491a424e63343a132207124"
+    },
+    "art/icons/wood.png": {
+      "width": 346,
+      "height": 287,
+      "sha256": "b8f23a3579c9526adf4d8081212c2c4408d44e2bba1f041ea1e3b9cebe7af483"
+    },
+    "art/commanders/aldric.png": {
+      "width": 305,
+      "height": 305,
+      "sha256": "956804a9daa71dbdca276a3de978d7343443b814212fa2f49f12974f8253c11a"
+    },
+    "art/commanders/berengar.png": {
+      "width": 304,
+      "height": 306,
+      "sha256": "54d3dc8da5959a0f421fcf53ba66b88c56ff66b0aeea08a5ee83af07befbb152"
+    },
+    "art/commanders/cedric.png": {
+      "width": 305,
+      "height": 307,
+      "sha256": "de9673ad4a58807dffed49a08fd1b20320dd454b7a38167259bce0c7788e2c0d"
+    },
+    "art/commanders/dunstan.png": {
+      "width": 304,
+      "height": 306,
+      "sha256": "f1a8d7219389cbebd1365e2bbd27ad9ae3d5107f9f96c52f26a92fd51b50e149"
+    },
+    "art/commanders/edmund.png": {
+      "width": 305,
+      "height": 308,
+      "sha256": "f75062b407876d05a78f9023af6e6d7035cb7d3938eae8c8689d72f82b56294d"
+    },
+    "art/commanders/godfrey.png": {
+      "width": 306,
+      "height": 308,
+      "sha256": "de5f0cc1cb915e66a1e5cd682db668597e0f5387fecdb349b6fa84f7d3bf1df9"
+    },
+    "art/commanders/hamond.png": {
+      "width": 307,
+      "height": 308,
+      "sha256": "d453deaa42086d9074135510bd3c0c92ee3414c086bcedefc72d9f6973cd04c0"
+    },
+    "art/commanders/ivar.png": {
+      "width": 308,
+      "height": 310,
+      "sha256": "c07dbb10637e6ddd4d80a27a392c19fbd7b561c09631b06c3f10278005075c5d"
+    },
+    "art/commanders/jorund.png": {
+      "width": 307,
+      "height": 311,
+      "sha256": "005c6b526c6974e32bec5536ab21ded52ff81365d6211ed03a22deff0d198848"
+    },
+    "art/commanders/leofric.png": {
+      "width": 305,
+      "height": 310,
+      "sha256": "259903353be2448d865c5dd41bb54c527907591bef75106467cda8491eae3060"
+    },
+    "art/commanders/matilda.png": {
+      "width": 307,
+      "height": 312,
+      "sha256": "1daf52c843a4344f2ff4503a032a3019c81f879c7cbc8ae47c6170a0492550f5"
+    },
+    "art/commanders/oswin.png": {
+      "width": 306,
+      "height": 312,
+      "sha256": "6bc0e646880988354a5594e3e0a0b589fcfb818d1e1262275d747fd4e06bbbd3"
+    },
+    "art/commanders/ranulf.png": {
+      "width": 305,
+      "height": 310,
+      "sha256": "65e991d07580b1b11ee7d5f6c3c318a651a60c16d38fc1fc6951d1866cbe1f63"
+    },
+    "art/commanders/sigrid.png": {
+      "width": 305,
+      "height": 310,
+      "sha256": "37416ad9b199b4bea10d20d98d9c61413702496130d487270e4cd1bc64c390dc"
+    },
+    "art/commanders/thurstan.png": {
+      "width": 306,
+      "height": 309,
+      "sha256": "ad74230154af216939282fe03ae69ac3ca148d9c33bd511337231ef2d49a90ba"
+    },
+    "art/commanders/wulfric.png": {
+      "width": 308,
+      "height": 310,
+      "sha256": "436fd3bc3997a3cc2cf8dc7d51a36b1a1fa3ddd9aaa800de9666ae8235fc8a0a"
+    },
+    "art/elites/ballista.png": {
+      "width": 365,
+      "height": 249,
+      "sha256": "be9120832988ee3f5c76e3c5606b47933828920af7e91f6612987477ac54a688"
+    },
+    "art/elites/dragon_slayer.png": {
+      "width": 400,
+      "height": 325,
+      "sha256": "c9ebe5820346d68c64ff110cfbe5dd33d777e7870644d5aab93723660c8b3862"
+    },
+    "art/elites/fishing_boat.png": {
+      "width": 363,
+      "height": 289,
+      "sha256": "4f61462e31d3fcd0d09c7186e599d0a832e8ae3a630a8fd639b4112f6d5c527b"
+    },
+    "art/elites/forest_ranger.png": {
+      "width": 316,
+      "height": 318,
+      "sha256": "5ede73aeef6c4cab0fcc16703cb4b65fecaa7b9e20e200f89aae19855ec60a89"
+    },
+    "art/elites/halberdier.png": {
+      "width": 239,
+      "height": 342,
+      "sha256": "2470b313e3d1f1abd1ca68dc4cf806b66a5405777eac356035e25e257a261a8c"
+    },
+    "art/elites/harvester.png": {
+      "width": 250,
+      "height": 339,
+      "sha256": "8a44bab87be264cea6d7dba11248b1482f7fe3fe239f90903f8c5ead918c2ff5"
+    },
+    "art/elites/heavy_crossbowman.png": {
+      "width": 306,
+      "height": 309,
+      "sha256": "83fd4aa313a4de673b0684a21fca2f8b6b3394d30a6a2f2cb2fd15b34fc40738"
+    },
+    "art/elites/mounted_scout.png": {
+      "width": 323,
+      "height": 323,
+      "sha256": "21a0bcf72946b121e91d722b1629606fe80b0b6b9827450509351e0f18b54747"
+    },
+    "art/elites/pack_mule.png": {
+      "width": 363,
+      "height": 301,
+      "sha256": "3a7717ed1a2033f7a3fd69c87b62abc0018d45414d8db5d0a06fc7970bd5dc58"
+    },
+    "art/elites/sapper.png": {
+      "width": 214,
+      "height": 336,
+      "sha256": "a97302e90d8abea7a955db9ab38f3de8133f56fbd25faf08afd471c387d0d640"
+    },
+    "art/elites/smith.png": {
+      "width": 227,
+      "height": 349,
+      "sha256": "89d5269990f654cc5c8f3a73158686f2176d4923032d9a7c382f348429567c09"
+    },
+    "art/elites/warhound.png": {
+      "width": 332,
+      "height": 222,
+      "sha256": "af685dcd9a5afb658a3667699d2ed7977e409710729954d0484d96fd3a004b13"
+    },
+    "art/bronze/archive_spire.png": {
+      "width": 274,
+      "height": 349,
+      "sha256": "6be6ee1433c2311a9322d0ce918f3f50b5c28499202cf475e1580c2432b3ddb0"
+    },
+    "art/bronze/barracks.png": {
+      "width": 351,
+      "height": 273,
+      "sha256": "02bd07649683ffd84110b29d1d5f53f5e4bf5225bcc6a52e6830040fdbc4b93c"
+    },
+    "art/bronze/command_gallery.png": {
+      "width": 353,
+      "height": 336,
+      "sha256": "b250b7fa7c7c1d58f5cec74499ef3fb445a1c5e520a584a13121bb979a32193b"
+    },
+    "art/bronze/forge_heart.png": {
+      "width": 350,
+      "height": 342,
+      "sha256": "859fe56a6d44615e6997ca536a23bb53fbbfe2f54160519594ee8e0f6f02b700"
+    },
+    "art/bronze/gearfoundry.png": {
+      "width": 362,
+      "height": 329,
+      "sha256": "7320e5555b3f5479c792ca978f8cf6298f2007d81541981cdda6abf387f63059"
+    },
+    "art/bronze/habitation.png": {
+      "width": 335,
+      "height": 280,
+      "sha256": "968ae861178c5db927944787cb31efe82799314343ae168f83400d6920105f76"
+    },
+    "art/bronze/lookout.png": {
+      "width": 242,
+      "height": 349,
+      "sha256": "70380123aba1ffc91b1bc3ae4dfd0462f402533fea28273fb74e471abf7cd7a4"
+    },
+    "art/bronze/rally_quay.png": {
+      "width": 348,
+      "height": 309,
+      "sha256": "f92bca13e7dd813f2b4ee6b03c04dcdfdabf6bc4989bbaf7c44d757b94dd9b60"
+    },
+    "art/bronze/saltvault.png": {
+      "width": 356,
+      "height": 297,
+      "sha256": "06434fa9af8beddca7ddb5bbf12051045bbd2c9bf11964835add1bf335ecf34d"
+    },
+    "art/bronze/seawall.png": {
+      "width": 354,
+      "height": 293,
+      "sha256": "ea499213df46ab7163d6623ce80b77c011c7641c909820a8fa727ca30d32bcab"
+    },
+    "art/bronze/skyreost.png": {
+      "width": 325,
+      "height": 338,
+      "sha256": "6b389f3ccd40120a3cb6ae83bea0c8bc1fc6254158f8689ec640328c77c9b3e3"
+    },
+    "art/bronze/training_camp.png": {
+      "width": 352,
+      "height": 293,
+      "sha256": "888b6ac7fe62f6b065c77d501eff35fa01de384c60a96ac978110771a2af458a"
+    },
+    "art/stone/archive_spire.png": {
+      "width": 277,
+      "height": 348,
+      "sha256": "e0a5efd97bc9757fb549b04caaf453540e882b86c0725b1c228bc33eada388c2"
+    },
+    "art/stone/barracks.png": {
+      "width": 354,
+      "height": 246,
+      "sha256": "6cbbc78fe2596edbbf57ec71fc0e1333572007abd68fe7034a1be3c2d7e2a045"
+    },
+    "art/stone/command_gallery.png": {
+      "width": 347,
+      "height": 298,
+      "sha256": "b1e81049fe861c43cfa79d32c62b7c6afb26ed87a9086578bf4976877965b414"
+    },
+    "art/stone/forge_heart.png": {
+      "width": 338,
+      "height": 349,
+      "sha256": "233f61f8c72c946fe8ccb7cd0f1a622fb5a1253a2393f367ef97e2def1fb80cc"
+    },
+    "art/stone/gearfoundry.png": {
+      "width": 345,
+      "height": 320,
+      "sha256": "eaf499ad2e2ce15245f617c66e308e2bcfa6a5f64caa7b56408b13e2e9ed6813"
+    },
+    "art/stone/habitation.png": {
+      "width": 325,
+      "height": 305,
+      "sha256": "5d491c28af2f8d8dc5bad062ffef955bd37fc3b869f0232c9769fddd4d082a25"
+    },
+    "art/stone/lookout.png": {
+      "width": 242,
+      "height": 338,
+      "sha256": "b66c9428c273dc76c6369d08f1b00b35bba239abe0175a37198e2b683a64ece4"
+    },
+    "art/stone/rally_quay.png": {
+      "width": 345,
+      "height": 257,
+      "sha256": "21fa76aacba5a821ce002a111c47efa659455447e8ac8e85ec8821f7ace77efd"
+    },
+    "art/stone/saltvault.png": {
+      "width": 351,
+      "height": 255,
+      "sha256": "b853919c3da19e32c31efa323cc822884a66dd9c9a3fb09748db7cdd9ce88b01"
+    },
+    "art/stone/seawall.png": {
+      "width": 354,
+      "height": 273,
+      "sha256": "e9b614d65a5622d605941ac81497fe5558f218afeb09b837888f8e2f94ca15fd"
+    },
+    "art/stone/skyreost.png": {
+      "width": 296,
+      "height": 335,
+      "sha256": "94501e479d6a6d262b01e5d1d78e5d619cba4630b07b1811fe6e353b4870e93b"
+    },
+    "art/stone/training_camp.png": {
+      "width": 353,
+      "height": 248,
+      "sha256": "b3adda69e3d056b740e98dd301886b6ab378874b952871db31e1cfc9369b38b0"
+    },
+    "art/field/farmland.png": {
+      "width": 360,
+      "height": 326,
+      "sha256": "533533db3fe817a0113a61e6d41a41a693214abab2f47259daba69fb86bef5cc"
+    },
+    "art/field/ford.png": {
+      "width": 345,
+      "height": 263,
+      "sha256": "f8f0046ed8222fa8a41d9c38949697703331705a76cabf31c9e010afa38e8fe2"
+    },
+    "art/field/forest.png": {
+      "width": 341,
+      "height": 317,
+      "sha256": "e1b9eb67893c2a63968aea0af354481386918482830ca9307f3c4c93c725958b"
+    },
+    "art/field/fortress.png": {
+      "width": 363,
+      "height": 308,
+      "sha256": "29b0b7538e678e0234c65d435c911ea677486a52358853c1f12f330aab0f41d0"
+    },
+    "art/field/mountains.png": {
+      "width": 360,
+      "height": 299,
+      "sha256": "828c0a26fc27109c6a6211b04346162a9663956235a1894356ac47f7f1f98980"
+    },
+    "art/field/pier.png": {
+      "width": 345,
+      "height": 274,
+      "sha256": "64558b93b32cfb6a6fa63dbe26895d22acef7f18ebccf32fb1448aef8f741132"
+    },
+    "art/field/raiders.png": {
+      "width": 343,
+      "height": 268,
+      "sha256": "adabd21c3baac4fd0af8d2b8097cc3ed46aade49bdcca0fb96547a8abd9d392d"
+    },
+    "art/field/rivetworks-bronze.png": {
+      "width": 348,
+      "height": 291,
+      "sha256": "8a4592abc638ac0adee763d5c983be6e52d90dbd42c929b77871f24e2abc2a24"
+    },
+    "art/field/rivetworks-gold.png": {
+      "width": 350,
+      "height": 298,
+      "sha256": "58e6014fc8fbb0d2706798d539f0209a5d25d80e052403f5ffed3db2c239478b"
+    },
+    "art/field/rivetworks-stone.png": {
+      "width": 333,
+      "height": 246,
+      "sha256": "82d4b7634909a87542a3c6c0320be5617ba6e4a390fde2d53cf91d2040e73ca5"
+    },
+    "art/field/scaffold.png": {
+      "width": 341,
+      "height": 291,
+      "sha256": "5f74ab116730bd31f6fafc7924517c5dbf3fc3348452ba459547f23b902a8402"
+    },
+    "art/field/stockade.png": {
+      "width": 348,
+      "height": 303,
+      "sha256": "057312bdab859960d6f1e64fbc09e45f1eb05522585f41f602da1474dffea42d"
+    },
+    "art/village/beacon.png": {
+      "width": 276,
+      "height": 315,
+      "sha256": "edd72b3c72000d09f7aa62468b60fed1aefadac55faf8e983abeb24cd52f0f50"
+    },
+    "art/village/cart.png": {
+      "width": 316,
+      "height": 229,
+      "sha256": "ed37785b443228044d0c69b638ab028250e3e6e7a832a106c4bb5f1127bb3af6"
+    },
+    "art/village/cypress.png": {
+      "width": 245,
+      "height": 314,
+      "sha256": "df1ad1f7d4889e0fa44ce72a6935bbfc80700f13cb49a4ed06223cfe9eceb378"
+    },
+    "art/village/firs.png": {
+      "width": 324,
+      "height": 308,
+      "sha256": "5be3e3a05fb054ce7baa55771ddb13f971730c996173e521108627b265dcb8ca"
+    },
+    "art/village/market.png": {
+      "width": 305,
+      "height": 266,
+      "sha256": "d14ba8bc98cc26666d3ed1b02076e121c762b1fe705e8f80ab76600e09fbfe2d"
+    },
+    "art/village/plot0.png": {
+      "width": 298,
+      "height": 190,
+      "sha256": "d37b1aae5ae155b82c413d9f0ddac185a67c8d12038abc9abcb149f27b7defb5"
+    },
+    "art/village/plot1.png": {
+      "width": 296,
+      "height": 189,
+      "sha256": "4d9676010879207004b57f828d56cb01a760f33dd9ed655a7295102c50964ced"
+    },
+    "art/village/plot2.png": {
+      "width": 304,
+      "height": 178,
+      "sha256": "35a37cafa92005333447f1b2ecfcf943205614aa40fdc7c8683d2abdd3b8b4f7"
+    },
+    "art/village/plot3.png": {
+      "width": 305,
+      "height": 182,
+      "sha256": "056fe22018eaa196a4780a378c25f3d998b76612ac681f68901597ac05b76c00"
+    },
+    "art/village/sailboat.png": {
+      "width": 297,
+      "height": 331,
+      "sha256": "d5a02303c558426f454966c667717424843bbcce0600b2c88097eab218003d67"
+    },
+    "art/village/shrine.png": {
+      "width": 276,
+      "height": 323,
+      "sha256": "89cdf22a3c67caafe1505883a3dd227798c9d3064dab17ae830384c022dced0c"
+    },
+    "art/village/well.png": {
+      "width": 251,
+      "height": 296,
+      "sha256": "195137ba1dbe8a786fb6d1be35ec9dfa33f5476c9dc9eabed80cd7a18141aaee"
+    },
+    "art/terrain/capital.webp": {
+      "width": 1672,
+      "height": 941,
+      "sha256": "17437120197a1a0f7159563576b671391f9028731ffa8a462566cecfe5aa416c"
+    },
+    "art/terrain/brinehold.webp": {
+      "width": 1672,
+      "height": 941,
+      "sha256": "af8d63507de7edb43275543c8fd91a24500d810d7cc8ca0d77e22d2190225329"
+    }
+  }
+}

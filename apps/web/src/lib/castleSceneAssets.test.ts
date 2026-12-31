@@ -28,8 +28,8 @@ describe("castleBuildingArt", () => {
     for (const id of CANONICAL_IDS) {
       const art = castleBuildingArt(id, 1);
       expect(art, id).toBeDefined();
-      expect(art!.src.startsWith("/art/alpha/castle/buildings/")).toBe(true);
-      expect(art!.src.endsWith(".webp")).toBe(true);
+      expect(art!.src.startsWith("/art/highmarch/art/")).toBe(true);
+      expect(art!.source).toBe("highmarch");
       const [ax, ay] = art!.anchor;
       expect(ax).toBeGreaterThanOrEqual(0);
       expect(ax).toBeLessThanOrEqual(1);
@@ -41,19 +41,25 @@ describe("castleBuildingArt", () => {
   });
 
   it("swaps normalized tier derivatives by level band", () => {
-    expect(castleBuildingArt("forge_heart", 1)!.src).toMatch(/bld-keep\.webp$/);
+    expect(castleBuildingArt("forge_heart", 1)!.src).toMatch(/art\/stone\/forge_heart\.png$/);
     expect(castleBuildingArt("forge_heart", 4)!.tier).toBe("bronze");
-    expect(castleBuildingArt("forge_heart", 7)!.src).toMatch(/bld-keep-gold\.webp$/);
+    expect(castleBuildingArt("forge_heart", 7)!.src).toMatch(/art\/gold\/forge_heart\.png$/);
     expect(castleBuildingArt("habitation", 4)!.tier).toBe("bronze");
     expect(castleBuildingArt("habitation", 7)!.tier).toBe("gold");
   });
 
-  it("degrades to a lower tier when the requested tier is unavailable", () => {
-    // bld-barracks-gold is a rejected master (baked opaque background), so the
-    // lordly barracks must fall back to the reinforced derivative, not 404.
+  it("ships a real gold tier for barracks (the legacy atlas had to degrade)", () => {
     const gold = castleBuildingArt("barracks", 8)!;
-    expect(gold.tier).toBe("bronze");
-    expect(gold.src).toMatch(/bld-barracks-bronze\.webp$/);
+    expect(gold.tier).toBe("gold");
+    expect(gold.src).toMatch(/art\/gold\/barracks\.png$/);
+  });
+
+  it("resolves rivetworks, which only the painted kit ships", () => {
+    for (const [level, tier] of [[1, "stone"], [4, "bronze"], [7, "gold"]] as const) {
+      const art = castleBuildingArt("rivetworks", level)!;
+      expect(art.tier).toBe(tier);
+      expect(art.src).toContain(`rivetworks-${tier}.png`);
+    }
   });
 
   it("returns undefined for an unknown building so callers can fall back safely", () => {
