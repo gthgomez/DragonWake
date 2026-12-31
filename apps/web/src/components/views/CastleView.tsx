@@ -40,6 +40,7 @@ import type {
 } from "../../lib/types";
 import { CityGrid } from "./city/CityGrid";
 import { dragonSceneArt, dragonSceneScale } from "./city/roostPresence";
+import { dragonArtSrc } from "../../lib/highMarchArt";
 import { ShopPanel } from "./shop/ShopPanel";
 
 type CastleViewProps = {
@@ -194,6 +195,14 @@ export function CastleView({
     ? {
         slot: roostSlot,
         imageSrc: dragonSceneArt(signature).src,
+        flightSrc:
+          dragonArtSrc({
+            archetype: "signature",
+            lifeStage: signature.lifeStage,
+            physicalState: signature.physicalState,
+            pose: "flight",
+          }) ?? undefined,
+        fallbackSrc: dragonSceneArt(signature).fallbackSrc,
         alt: `${signature.givenName} in the roost`,
         away: Boolean(signature.roostEmpty),
         scale: dragonSceneScale(signature.lifeStage),
@@ -446,7 +455,18 @@ export function CastleView({
               <div className="roost-visual-card" data-testid="roost-visual-card">
                 <div className="roost-art-wrapper">
                   <img
-                    src={dragonSceneArt(signature).src}
+                    src={
+                      dragonArtSrc({
+                        archetype: "signature",
+                        lifeStage: signature.lifeStage,
+                        physicalState: signature.physicalState,
+                        // Guard-harness dragons at home read alert, not asleep.
+                        pose:
+                          signature.harness === "guard_harness" && !signature.roostEmpty
+                            ? "guard"
+                            : "roost",
+                      }) ?? dragonSceneArt(signature).src
+                    }
                     alt={
                       signature.physicalState === "wounded"
                         ? `${signature.givenName} (Injured Vale Drake)`
@@ -454,15 +474,33 @@ export function CastleView({
                     }
                     className="roost-dragon-art"
                     data-testid="roost-dragon-art"
+                    onError={(e) => {
+                      const el = e.currentTarget;
+                      const fb = dragonSceneArt(signature).fallbackSrc;
+                      if (!el.src.endsWith(fb)) el.src = fb;
+                    }}
                   />
                 </div>
                 <div className="roost-art-badge">
                   <img
-                    src="/art/dragons/vale_drake/vale_drake_portrait.png"
+                    src={
+                      dragonArtSrc({
+                        archetype: "signature",
+                        lifeStage: signature.lifeStage,
+                        physicalState: signature.physicalState,
+                        pose: "portrait",
+                      }) ?? "/art/dragons/vale_drake/vale_drake_portrait.png"
+                    }
                     alt="Vale Drake Portrait"
                     className="roost-portrait-thumbnail"
                     data-testid="roost-portrait-thumbnail"
                     title="Vale Drake Signature Archetype"
+                    onError={(e) => {
+                      const el = e.currentTarget;
+                      if (!el.src.endsWith("vale_drake_portrait.png")) {
+                        el.src = "/art/dragons/vale_drake/vale_drake_portrait.png";
+                      }
+                    }}
                   />
                   <span className="roost-archetype-label">Vale Drake</span>
                 </div>
@@ -487,7 +525,19 @@ export function CastleView({
                 </p>
                 <figure className="roost-study" data-testid="roost-study">
                   <ArtImage
-                    src={signatureStudySrc(
+                    src={
+                      dragonArtSrc({
+                        archetype: "signature",
+                        lifeStage: signature.lifeStage,
+                        physicalState: signature.physicalState,
+                        pose: "rest",
+                      }) ??
+                      signatureStudySrc(
+                        signature.lifeStage,
+                        signature.physicalState,
+                      )
+                    }
+                    fallbackSrc={signatureStudySrc(
                       signature.lifeStage,
                       signature.physicalState,
                     )}
@@ -576,6 +626,15 @@ export function CastleView({
       {city.kind === "brinehold" && fen && (
         <section className="roost-panel" data-testid="fen-pact" aria-label="Fen Wyrm pact">
           <div className="eyebrow">River pact</div>
+          {dragonArtSrc({ archetype: "fen_wyrm", pose: fen.locationKind === "ford" ? "guard" : "coil" }) && (
+            <img
+              src={dragonArtSrc({ archetype: "fen_wyrm", pose: fen.locationKind === "ford" ? "guard" : "coil" })!}
+              alt="The Fen Wyrm"
+              className="roost-dragon-art fen-art"
+              data-testid="fen-art"
+              onError={(e) => { e.currentTarget.style.display = "none"; }}
+            />
+          )}
           <h3>{fen.epithet}</h3>
           <p className="muted tiny">
             {fen.relationship === "pacted" ? "Pacted, not owned." : fen.relationship} ·{" "}
@@ -634,6 +693,15 @@ export function CastleView({
       {fen && fen.relationship !== "pacted" && city.kind === "capital" && (
         <section className="roost-panel" data-testid="fen-negotiation">
           <div className="eyebrow">Negotiation</div>
+          {dragonArtSrc({ archetype: "fen_wyrm", pose: "alert" }) && (
+            <img
+              src={dragonArtSrc({ archetype: "fen_wyrm", pose: "alert" })!}
+              alt="The Fen Wyrm, alert at the crossing"
+              className="roost-dragon-art fen-art"
+              data-testid="fen-alert-art"
+              onError={(e) => { e.currentTarget.style.display = "none"; }}
+            />
+          )}
           <p className="muted tiny">
             {fen.epithet} — this is not another hatchling. Treat with it in
             order: watch it, read its crossing, yield the bank, then offer

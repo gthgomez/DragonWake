@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import "../../styles/reports.css";
 import { speciesArtSrc } from "../../lib/alphaDragons";
+import { iconArtSrc } from "../../lib/highMarchArt";
 import { knowledgeStateLabel } from "../../lib/labels";
 import { ArtImage } from "../../ui/ArtImage";
 import { Icon } from "../../ui/icons";
@@ -348,7 +349,11 @@ export function KnowledgeView({
             <div className="clue-plates">
               {clueData.clues.map((clue: any) => (
                 <article className={`clue-plate clue-${clue.rarity}`} key={clue.id}>
-                  <span className="clue-plate-mark" aria-hidden="true">✦</span>
+                  {iconArtSrc(clue.id) ? (
+                    <img src={iconArtSrc(clue.id)} alt="" className="clue-plate-icon" draggable={false} onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                  ) : (
+                    <span className="clue-plate-mark" aria-hidden="true">✦</span>
+                  )}
                   <strong>{clue.name}</strong>
                   <span className="muted tiny">{clue.count} recovered</span>
                   <p className="muted tiny">{clue.description}</p>
@@ -635,7 +640,11 @@ export function KnowledgeView({
               className={`clue-item clue-${clue.rarity}`}
             >
               <span className="clue-name">
-                <Icon name="dragon" size={13} /> {clue.name}
+                {iconArtSrc(clue.id) ? (
+                <img src={iconArtSrc(clue.id)} alt="" className="clue-item-icon" draggable={false} onError={(e) => { e.currentTarget.style.display = "none"; }} />
+              ) : (
+                <Icon name="dragon" size={13} />
+              )}{" "}{clue.name}
               </span>
               <span className="clue-count">×{clue.count}</span>
               <span className="clue-desc">{clue.description}</span>
