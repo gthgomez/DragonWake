@@ -9,7 +9,8 @@ import {
 import { targetPhrase } from "../../lib/labels";
 import type { BattleReport, Player } from "../../lib/types";
 import { Icon } from "../../ui/icons";
-import { dragonArtSrc, iconArtSrc, unitArtSrc } from "../../lib/highMarchArt";
+import { dragonArtSrc, encounterIdentity, iconArtSrc, unitArtSrc } from "../../lib/highMarchArt";
+import { CampBattleStage, ScarEncounterPlayer } from "../EncounterStage";
 import { unitName } from "../../lib/labels";
 import type { IconName } from "../../ui/icons";
 
@@ -208,30 +209,45 @@ export function WarView({
 
                 {r.result?.type === "dragon_encounter" && (
                   <div className="rpt-intel" data-testid="dragon-encounter-report">
-                    {dragonArtSrc({
-                      archetype: /fen/i.test(JSON.stringify(r.result)) ? "fen_wyrm" : "signature",
-                      lifeStage: "hatchling",
-                      pose: /fen/i.test(JSON.stringify(r.result)) ? "alert" : "flight",
-                    }) && (
-                      <img
-                        src={dragonArtSrc({
-                          archetype: /fen/i.test(JSON.stringify(r.result)) ? "fen_wyrm" : "signature",
-                          lifeStage: "hatchling",
-                          pose: /fen/i.test(JSON.stringify(r.result)) ? "alert" : "flight",
-                        })!}
-                        alt=""
-                        className="rpt-dragon-art"
-                        draggable={false}
-                        onError={(e) => { e.currentTarget.style.display = "none"; }}
-                      />
-                    )}
+                    {(() => {
+                      // DW23 P0: explicit server identity only. The Scar adult
+                      // is a grown drake; "defender" must never select Fen art.
+                      // Scar reports stage the adult below — no duplicate thumb.
+                      const identity = encounterIdentity(r.result as Record<string, unknown>);
+                      if (identity.archetype === "scar_adult") return null;
+                      const src = dragonArtSrc({
+                        archetype: identity.archetype,
+                        lifeStage: identity.lifeStage,
+                        pose: identity.archetype === "fen_wyrm" ? "alert" : "flight",
+                      });
+                      return src ? (
+                        <img
+                          src={src}
+                          alt=""
+                          className="rpt-dragon-art"
+                          draggable={false}
+                          onError={(e) => { e.currentTarget.style.display = "none"; }}
+                        />
+                      ) : null;
+                    })()}
                     <span className="rpt-intel-label">
                       Dragon encounter — {String(r.result.outcome ?? "recorded").replace(/_/g, " ")}
                     </span>
+                    <ScarEncounterPlayer
+                      behaviors={r.result.behaviors ?? []}
+                      outcome={r.result.outcome}
+                      outcomeText={
+                        r.result.outcome === "survived"
+                          ? "You held the clutch ground — the adult broke off."
+                          : r.result.outcome === "driven_back"
+                            ? "Driven back in order — the adult still holds the ground."
+                            : "Routed — the company scattered."
+                      }
+                    />
                     <ul className="field-notes">
                       {(r.result.behaviors ?? []).map((beat: any, i: number) => (
                         <li key={i}>
-                          {beat.summary}
+                          <strong>{beat.behavior?.replace(/_/g, " ")}</strong> — {beat.summary}
                           {Object.values(beat.losses ?? {}).some((n: any) => n > 0) && (
                             <span className="muted tiny">
                               {" "}— lost {Object.entries(beat.losses ?? {})
@@ -248,6 +264,10 @@ export function WarView({
                       the ground decided who held.
                     </p>
                   </div>
+                )}
+
+                {b && target?.type === "camp" && (
+                  <CampBattleStage battle={b} youAtk={youAtk} />
                 )}
 
                 {b && (

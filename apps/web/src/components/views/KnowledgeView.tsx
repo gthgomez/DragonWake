@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from "react";
 import "../../styles/reports.css";
 import { speciesArtSrc } from "../../lib/alphaDragons";
 import { iconArtSrc } from "../../lib/highMarchArt";
+import { ScarStageVisual } from "../EncounterStage";
 import { knowledgeStateLabel } from "../../lib/labels";
 import { ArtImage } from "../../ui/ArtImage";
 import { Icon } from "../../ui/icons";
@@ -124,6 +125,12 @@ export function KnowledgeView({
     const t = window.setTimeout(() => setScarBeat((b) => b + 1), 1700);
     return () => window.clearTimeout(t);
   }, [scarStaged, scarBeat, scarSkip]);
+  // DW23 P0: the charter banner must not appear before the first staged
+  // beat. The server resolves instantly and refreshKnowledge flips
+  // charterEarned while the beats are still playing — hold the banner
+  // until the presentation finishes or is skipped.
+  const scarPresentationDone =
+    !scarStaged || scarSkip || scarBeat >= scarStaged.behaviors.length;
   // The server can hold multiple records for an entry; render each creature
   // once so the Bestiary never shows the same card twice.
   const seenEntries = new Set<string>();
@@ -374,11 +381,11 @@ export function KnowledgeView({
       {expeditionStatus ? (
         <div>
           <div className="expedition-name">{expeditionStatus.name}</div>
-          {expeditionStatus.charterEarned ? (
+          {expeditionStatus.charterEarned && scarPresentationDone ? (
             <div className="expedition-complete">
               The charter is earned — found your Marcher Keep from the Castle.
             </div>
-          ) : (expeditionStatus.currentStage ?? 0) > 0 ? (
+          ) : expeditionStatus.charterEarned ? null : (expeditionStatus.currentStage ?? 0) > 0 ? (
             <div>
               <div className="expedition-stage">
                 Stage {expeditionStatus.currentStage} of{" "}
@@ -500,7 +507,7 @@ export function KnowledgeView({
                         >
                           Face the Scar
                         </button>
-                        <p className="muted tiny">
+                        <p className="muted tiny scar-tip">
                           Spears anchor the line; bowmen need spear cover; loose
                           horses scatter. Survive, and the clutch is found — no
                           kill or loot is promised for surviving.
@@ -560,6 +567,10 @@ export function KnowledgeView({
         </button>
       )}
     </div>
+    <ScarStageVisual
+      behaviors={scarStaged.behaviors}
+      shown={scarSkip ? scarStaged.behaviors.length : Math.max(scarBeat, 1)}
+    />
     <ol className="scar-beats">
       {scarStaged.behaviors.slice(0, scarSkip ? undefined : scarBeat).map((beat, i) => (
         <li key={i}>
