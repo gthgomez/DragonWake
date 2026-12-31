@@ -283,6 +283,12 @@
   .hud2-actions::-webkit-scrollbar { display: none; }
   .hud2-action-btn, .hud2-watch, .hud2-keep-btn { flex: 0 0 auto; white-space: nowrap; }
   .hud2-watch span { white-space: nowrap; }
+  /* DW23 blind playtest: off-screen strips need a visible affordance.
+     A right-edge fade signals "more this way" without layout change. */
+  .hud2-top, .hud2-actions, .hud2-upkeep {
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -455,8 +455,12 @@ code {
   flex-direction: column;
   gap: 0.4rem;
   max-width: min(360px, calc(100vw - 2rem));
+  max-height: 34vh;
+  overflow: hidden;
   pointer-events: none;
 }
+/* DW23 blind playtest: long settlement names wrap instead of clipping. */
+.castle-head, .castle-head h2 { min-width: 0; overflow-wrap: anywhere; }
 
 .toast {
   /* Toasts are non-interactive notices; they must never intercept clicks on
@@ -600,10 +604,17 @@ code {
 }
 .expedition-stage-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   padding: 0.3rem 0;
+  min-width: 0;
 }
+.expedition-stage-item > span { min-width: 0; }
+/* DW23 P0: the Scar briefing is a full-width section under the stage name,
+   never a flex sibling fighting the button and tip for one row. */
+.expedition-stage-item > .scar-preview { flex: 1 1 100%; min-width: 0; }
+.expedition-stage-item > .scar-tip { flex: 1 1 100%; min-width: 0; margin: 0; }
 .expedition-stage-item.completed { color: #4caf50; }
 .expedition-stage-item.current { color: var(--accent-hot); font-weight: 600; }
 .expedition-stage-item.locked { color: var(--muted); }
@@ -1193,3 +1204,15 @@ button.confirm-armed {
   .shop-item-head { flex-direction: column; align-items: flex-start; }
   .shop-use { max-width: none; }
 }
+
+/* DW22 High March shared thumbnails: units, commanders, field sites, clues. */
+.comp-unit-thumb, .rpt-loss-thumb { width: 30px; height: 30px; object-fit: contain; vertical-align: middle; margin-right: 4px; }
+.commander-portrait { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-ornate, #8a6f3c); }
+.tile-field-art { width: 100%; max-height: 150px; object-fit: cover; border-radius: var(--radius, 8px); margin-bottom: 0.5rem; display: block; }
+.rpt-loss-rich { display: inline-flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; }
+.rpt-loss-unit { display: inline-flex; align-items: center; }
+.rpt-clue-icon, .clue-item-icon { width: 20px; height: 20px; object-fit: contain; vertical-align: middle; margin-right: 4px; }
+.clue-plate-icon { width: 40px; height: 40px; object-fit: contain; display: block; margin-bottom: 4px; }
+.rpt-dragon-art { width: 92px; height: auto; display: block; margin-bottom: 6px; }
+.fen-art { max-width: 240px; }
+.roost-dragon-art { object-fit: contain; }

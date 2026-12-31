@@ -43,7 +43,10 @@ const BASE_ANCHORS: SceneAnchor[] = [
   // DW2.1 P1: slot 7's ground contact now sits at the Watch tower's base
   // in SceneTerrain (y≈466/941) instead of mid-tower, where the built
   // sprite and the empty foundation both looked pasted onto the rock.
-  { slot: 7, x: 0.646, y: 0.495, scale: 1.00, kind: "rise" },
+  // DW22: nudged left (0.646 -> 0.615) so the Watch nest and its dragon
+  // stay inside the proven DW2.1 portrait camera window ([.04,.71]);
+  // narrowing that camera broke the western plot taps (measured).
+  { slot: 7, x: 0.615, y: 0.495, scale: 1.00, kind: "rise" },
   { slot: 8, x: 0.251, y: 0.733, scale: 0.96, kind: "outer" },
   { slot: 9, x: 0.341, y: 0.733, scale: 0.98, kind: "outer" },
   { slot: 10, x: 0.467, y: 0.659, scale: 0.98, kind: "outer" },

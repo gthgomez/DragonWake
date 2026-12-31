@@ -2,7 +2,6 @@ import "../../styles/reports.css";
 import {
   fmtTime,
   formatIntelForPlayer,
-  lossList,
   lootList,
   postureLabel,
   reportHeadline,
@@ -10,6 +9,9 @@ import {
 import { targetPhrase } from "../../lib/labels";
 import type { BattleReport, Player } from "../../lib/types";
 import { Icon } from "../../ui/icons";
+import { dragonArtSrc, encounterIdentity, iconArtSrc, unitArtSrc } from "../../lib/highMarchArt";
+import { CampBattleStage, ScarEncounterPlayer } from "../EncounterStage";
+import { unitName } from "../../lib/labels";
 import type { IconName } from "../../ui/icons";
 
 type WarViewProps = {
@@ -45,6 +47,24 @@ function headlineIcon(type?: string): IconName {
  */
 function intelText(intel: BattleReport["result"]["intel"]): string {
   return formatIntelForPlayer(intel);
+}
+
+/** Losses with the same unit silhouettes as the muster (DW22 shared language). */
+function LossListRich({ losses }: { losses?: Record<string, number> | null }) {
+  const entries = Object.entries(losses ?? {}).filter(([, n]) => (n ?? 0) > 0);
+  if (entries.length === 0) return <span className="muted tiny">none</span>;
+  return (
+    <span className="rpt-loss-rich">
+      {entries.map(([id, n]) => (
+        <span key={id} className="rpt-loss-unit">
+          {unitArtSrc(id) && (
+            <img src={unitArtSrc(id)} alt="" className="rpt-loss-thumb" draggable={false} onError={(e) => { e.currentTarget.style.display = "none"; }} />
+          )}
+          {n} {unitName(id)}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 export function WarView({
@@ -178,6 +198,9 @@ export function WarView({
 
                 {r.result?.clueDrop && (
                   <p className="rpt-reason" data-testid="report-clue-drop">
+                    {iconArtSrc(r.result.clueDrop.id) && (
+                      <img src={iconArtSrc(r.result.clueDrop.id)} alt="" className="rpt-clue-icon" draggable={false} onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                    )}
                     <strong>Evidence recovered:</strong> {r.result.clueDrop.name}
                     {target ? ` — taken at ${targetPhrase(String(target.type ?? ""))} (${target.x}, ${target.y})` : ""}
                     . The Watch records it; find it again in Knowledge.
@@ -186,13 +209,45 @@ export function WarView({
 
                 {r.result?.type === "dragon_encounter" && (
                   <div className="rpt-intel" data-testid="dragon-encounter-report">
+                    {(() => {
+                      // DW23 P0: explicit server identity only. The Scar adult
+                      // is a grown drake; "defender" must never select Fen art.
+                      // Scar reports stage the adult below — no duplicate thumb.
+                      const identity = encounterIdentity(r.result as Record<string, unknown>);
+                      if (identity.archetype === "scar_adult") return null;
+                      const src = dragonArtSrc({
+                        archetype: identity.archetype,
+                        lifeStage: identity.lifeStage,
+                        pose: identity.archetype === "fen_wyrm" ? "alert" : "flight",
+                      });
+                      return src ? (
+                        <img
+                          src={src}
+                          alt=""
+                          className="rpt-dragon-art"
+                          draggable={false}
+                          onError={(e) => { e.currentTarget.style.display = "none"; }}
+                        />
+                      ) : null;
+                    })()}
                     <span className="rpt-intel-label">
                       Dragon encounter — {String(r.result.outcome ?? "recorded").replace(/_/g, " ")}
                     </span>
+                    <ScarEncounterPlayer
+                      behaviors={r.result.behaviors ?? []}
+                      outcome={r.result.outcome}
+                      outcomeText={
+                        r.result.outcome === "survived"
+                          ? "You held the clutch ground — the adult broke off."
+                          : r.result.outcome === "driven_back"
+                            ? "Driven back in order — the adult still holds the ground."
+                            : "Routed — the company scattered."
+                      }
+                    />
                     <ul className="field-notes">
                       {(r.result.behaviors ?? []).map((beat: any, i: number) => (
                         <li key={i}>
-                          {beat.summary}
+                          <strong>{beat.behavior?.replace(/_/g, " ")}</strong> — {beat.summary}
                           {Object.values(beat.losses ?? {}).some((n: any) => n > 0) && (
                             <span className="muted tiny">
                               {" "}— lost {Object.entries(beat.losses ?? {})
@@ -209,6 +264,10 @@ export function WarView({
                       the ground decided who held.
                     </p>
                   </div>
+                )}
+
+                {b && target?.type === "camp" && (
+                  <CampBattleStage battle={b} youAtk={youAtk} />
                 )}
 
                 {b && (
@@ -230,11 +289,7 @@ export function WarView({
                           Your losses
                         </span>
                         <span className="rpt-loss-val">
-                          {lossList(
-                            youAtk
-                              ? b.losses?.attacker
-                              : b.losses?.defender,
-                          )}
+                          <LossListRich losses={youAtk ? b.losses?.attacker : b.losses?.defender} />
                         </span>
                       </div>
                       <div className="rpt-loss-col">
@@ -247,11 +302,7 @@ export function WarView({
                           Enemy losses
                         </span>
                         <span className="rpt-loss-val">
-                          {lossList(
-                            youAtk
-                              ? b.losses?.defender
-                              : b.losses?.attacker,
-                          )}
+                          <LossListRich losses={youAtk ? b.losses?.defender : b.losses?.attacker} />
                         </span>
                       </div>
                     </div>

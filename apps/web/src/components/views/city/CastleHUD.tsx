@@ -18,6 +18,7 @@ import { fmtNum } from "../../../lib/format";
 import type { Tab } from "../../../lib/gameConfig";
 import type { City, Player } from "../../../lib/types";
 import { Icon } from "../../../ui/icons";
+import { iconArtSrc } from "../../../lib/highMarchArt";
 
 type FoodStatus = {
   foodPerHour: number;
@@ -86,27 +87,27 @@ export const CastleHUD = memo(function CastleHUD({
 
         <div className="hud2-resources" aria-label="Kingdom Resources">
           <span className="hud2-res" title="Crownmarks (Realm resource)">
-            <img src="/art/alpha/castle/ui/res_gold.png" alt="" className="hud2-res-icon" draggable={false} />
+            <img src={iconArtSrc("crownmark") ?? "/art/alpha/castle/ui/res_gold.png"} alt="" className="hud2-res-icon" draggable={false} />
             <span className="hud2-res-name">Crownmarks</span>
             <span className="hud2-res-val">{fmtNum(city.resources?.crownmark ?? 0)}</span>
           </span>
           <span className="hud2-res" title="Wood">
-            <img src="/art/alpha/castle/ui/res_wood.png" alt="" className="hud2-res-icon" draggable={false} />
+            <img src={iconArtSrc("wood") ?? "/art/alpha/castle/ui/res_wood.png"} alt="" className="hud2-res-icon" draggable={false} />
             <span className="hud2-res-name">Wood</span>
             <span className="hud2-res-val">{fmtNum(city.resources?.wood ?? 0)}</span>
           </span>
           <span className="hud2-res" title="Stone">
-            <img src="/art/alpha/castle/ui/res_stone.png" alt="" className="hud2-res-icon" draggable={false} />
+            <img src={iconArtSrc("stone") ?? "/art/alpha/castle/ui/res_stone.png"} alt="" className="hud2-res-icon" draggable={false} />
             <span className="hud2-res-name">Stone</span>
             <span className="hud2-res-val">{fmtNum(city.resources?.stone ?? 0)}</span>
           </span>
           <span className="hud2-res" title="Ore">
-            <img src="/art/alpha/castle/ui/res_ore.png" alt="" className="hud2-res-icon" draggable={false} />
+            <img src={iconArtSrc("ore") ?? "/art/alpha/castle/ui/res_ore.png"} alt="" className="hud2-res-icon" draggable={false} />
             <span className="hud2-res-name">Ore</span>
             <span className="hud2-res-val">{fmtNum(city.resources?.ore ?? 0)}</span>
           </span>
           <span className="hud2-res" data-testid="res-dracolith" title="Dracoliths (Earned premium via Daily Deeds)">
-            <img src="/art/alpha/castle/ui/res_crystal.png" alt="" className="hud2-res-icon" draggable={false} />
+            <img src={iconArtSrc("dracolith") ?? "/art/alpha/castle/ui/res_crystal.png"} alt="" className="hud2-res-icon" draggable={false} />
             <span className="hud2-res-name">Dracoliths</span>
             <span className="hud2-res-val">{fmtNum(player.dracolith ?? 0)}</span>
           </span>
@@ -168,7 +169,7 @@ export const CastleHUD = memo(function CastleHUD({
           data-testid="upkeep-indicator"
         >
           <span className="hud2-upkeep-item">
-            <Icon name="food" size={13} /> Food +{fmtNum(food.foodPerHour)}/h
+            {iconArtSrc("food") ? <img src={iconArtSrc("food")} alt="" className="hud2-res-icon" draggable={false} width={13} height={13} /> : <Icon name="food" size={13} />} Food +{fmtNum(food.foodPerHour)}/h
           </span>
           <span aria-hidden="true">·</span>
           <span className="hud2-upkeep-item">Upkeep −{fmtNum(food.upkeepPerHour)}/h</span>

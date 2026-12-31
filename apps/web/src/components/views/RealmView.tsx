@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { assessPreparation, presetComposition } from "../../lib/preparation";
 import type { Dispatch, SetStateAction } from "react";
 
 import "../../styles/remediation-realm.css";
@@ -21,6 +22,7 @@ import type {
   UnitDef,
 } from "../../lib/types";
 import { RealmMap, tileAt } from "./map/RealmMap";
+import { commanderArtSrc, dragonArtSrc, fieldArtForTile, unitArtSrc } from "../../lib/highMarchArt";
 
 type LatestResult = {
   message: string;
@@ -407,6 +409,26 @@ export function RealmView({
 
       {selectedTile && selectedInfo && (
         <div className="tile-detail card-inset realm-orders" ref={ordersRef}>
+          {fieldArtForTile({
+            kind: selectedInfo.kind === "wild" ? "wilderness" : selectedInfo.kind === "city" ? "city" : selectedInfo.kind,
+            resourceType: selectedInfo.kind === "wild" ? selectedInfo.wild.resourceType : undefined,
+            cityKind: selectedInfo.kind === "city" ? selectedInfo.city.kind : undefined,
+                level: selectedInfo.kind === "camp" ? selectedInfo.camp.level : selectedInfo.kind === "wild" ? selectedInfo.wild.level : undefined,
+          }) && (
+            <img
+              src={fieldArtForTile({
+                kind: selectedInfo.kind === "wild" ? "wilderness" : selectedInfo.kind === "city" ? "city" : selectedInfo.kind,
+                resourceType: selectedInfo.kind === "wild" ? selectedInfo.wild.resourceType : undefined,
+                cityKind: selectedInfo.kind === "city" ? selectedInfo.city.kind : undefined,
+                level: selectedInfo.kind === "camp" ? selectedInfo.camp.level : selectedInfo.kind === "wild" ? selectedInfo.wild.level : undefined,
+              })!}
+              alt=""
+              className="tile-field-art"
+              data-testid="tile-field-art"
+              draggable={false}
+              onError={(e) => { e.currentTarget.style.display = "none"; }}
+            />
+          )}
           {selectedInfo.kind === "camp" && (
             <>
               <h3>
@@ -431,6 +453,56 @@ export function RealmView({
                     }`
                   : "No scout report on this camp yet — send scouts to learn its defenders before committing an army."}
               </p>
+              {(() => {
+                // DW23 P4: preparation follows the submitted force only.
+                // Reserves at home never enter this assessment, and no
+                // hidden garrison is exposed — only scout-known facts.
+                const scoutedAt = selectedInfo.camp.scoutedAt;
+                const assessment = assessPreparation({
+                  composition: comp,
+                  powerOf: (id) => units.find((u) => u.id === id)?.power ?? 1,
+                  campLevel: selectedInfo.camp.level,
+                  scouted: Boolean(scoutedAt),
+                  scoutStale: Boolean(scoutedAt && Date.now() - scoutedAt > 30 * 60_000),
+                });
+                return (
+                  <div className="camp-preparation" data-testid="camp-preparation">
+                    <strong>Preparation — the force you are about to send</strong>
+                    <p className="muted tiny" data-testid="camp-preparation-verdict">
+                      {assessment.verdictText}
+                    </p>
+                    <p className="muted tiny" data-testid="camp-preparation-uncertainty">
+                      Uncertainty ({assessment.uncertainty}): {assessment.uncertaintyText}
+                    </p>
+                    {assessment.advice.length > 0 && (
+                      <ul className="prep-advice">
+                        {assessment.advice.map((line, i) => (
+                          <li key={i} className="muted tiny">{line}</li>
+                        ))}
+                      </ul>
+                    )}
+                    <p className="muted tiny" data-testid="camp-preparation-next">
+                      <strong>Next:</strong> {assessment.nextStep}
+                    </p>
+                    <div className="prep-presets">
+                      <button type="button" data-testid="prep-preset-spears" onClick={() => setComp(presetComposition(city?.stacks ?? {}, "spears-first"))}>
+                        Spears first
+                      </button>
+                      <button type="button" data-testid="prep-preset-bows" onClick={() => setComp(presetComposition(city?.stacks ?? {}, "bows-covered"))}>
+                        Bows behind spears
+                      </button>
+                      <button type="button" data-testid="prep-preset-all" onClick={() => setComp(presetComposition(city?.stacks ?? {}, "all-companies"))}>
+                        All companies
+                      </button>
+                    </div>
+                    <p className="muted tiny">
+                      Presets only reshape the march below (clamped to what you own). Scouts
+                      first or march now — marching on incomplete intelligence risks the whole
+                      submitted force; scouting costs time but replaces guesses with a report.
+                    </p>
+                  </div>
+                );
+              })()}
             </>
           )}
           {selectedInfo.kind === "wild" && (
@@ -477,6 +549,16 @@ export function RealmView({
               {mapData?.crossings?.find(
                 (c) => c.x === selectedTile.x && c.y === selectedTile.y,
               ) ? (
+                <>
+                {(() => {
+                  const crossing = mapData!.crossings!.find(
+                    (c) => c.x === selectedTile.x && c.y === selectedTile.y,
+                  )!;
+                  const src = dragonArtSrc({ archetype: "fen_wyrm", pose: crossing.stationed ? "guard" : "swim" });
+                  return src ? (
+                    <img src={src} alt="The Fen Wyrm at the crossing" className="tile-field-art" data-testid="fen-crossing-art" draggable={false} onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                  ) : null;
+                })()}
                 <p className="muted tiny" data-testid="fen-crossing-detail">
                   <strong>The Fen Crossing.</strong>{" "}
                   {mapData.crossings!.find(
@@ -489,6 +571,7 @@ export function RealmView({
                       ? "Sanctuary ground — the Fen Wyrm may now accept pact terms. Manage the pact from your Castle (Brinehold governs the ford)."
                       : "The Fen Wyrm holds this ford. Observe it, survey the crossing, and yield the spawning bank from your Castle before offering terms — stationing the wyrm here guards the crossing but leaves its home waters unguarded."}
                 </p>
+                </>
               ) : null}
             </>
           )}
@@ -521,6 +604,9 @@ export function RealmView({
                     key={u.id}
                     className={`comp-item ${over ? "comp-item-over" : ""}`}
                   >
+                    {unitArtSrc(u.id) && (
+                      <img src={unitArtSrc(u.id)} alt="" className="comp-unit-thumb" draggable={false} onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                    )}
                     <span className="comp-name">{unitName(u.id)}</span>
                     <span className="muted tiny">
                       have {fmtNum(have)}
@@ -618,6 +704,9 @@ export function RealmView({
                     ))}
                   </select>
                 </label>
+                {chosen && commanderArtSrc(chosen.name) && (
+                  <img src={commanderArtSrc(chosen.name)} alt={chosen.name} className="commander-portrait" draggable={false} onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                )}
                 {chosen && (
                   <span className="muted tiny">
                     Leads from the front: +{chosen.attack * 2}% attack, +

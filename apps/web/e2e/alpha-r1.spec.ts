@@ -239,7 +239,9 @@ test("alpha r1: complete the first kingdom-to-marcher-keep journey with player U
   await page.getByRole("button", { name: "Reach the Scarred Site" }).click();
   await expect(page.getByText(/Stage 4 of/)).toBeVisible({ timeout: 20_000 });
   await page.getByTestId("face-the-scar").click();
-  await expect(page.getByText(/charter is earned/i)).toBeVisible({ timeout: 20_000 });
+  // DW23 P0: the charter banner now appears only after the staged beats
+  // finish, alongside the outcome paragraph — scope to the banner itself.
+  await expect(page.locator(".expedition-complete")).toBeVisible({ timeout: 20_000 });
   await shot(page, "13-expedition-charter");
 
   await page.getByRole("button", { name: "Castle", exact: true }).click();
