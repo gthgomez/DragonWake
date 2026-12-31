@@ -113,7 +113,8 @@ test("AGES Vale Drake Visual Family Runtime Certification", async ({ page, reque
   const roostArt = page.getByTestId("roost-dragon-art");
   await expect(roostArt).toBeVisible();
   const roostArtSrc = await roostArt.getAttribute("src");
-  expect(roostArtSrc).toContain("vale_drake_roost.png");
+  // DW22: painted kit promoted — same individual, hatchling roost pose.
+  expect(roostArtSrc).toContain("/art/highmarch/art/wyrm/hatchling.png");
 
   await expect
     .poll(
@@ -130,7 +131,7 @@ test("AGES Vale Drake Visual Family Runtime Certification", async ({ page, reque
   const portraitThumb = page.getByTestId("roost-portrait-thumbnail");
   await expect(portraitThumb).toBeVisible();
   const thumbSrc = await portraitThumb.getAttribute("src");
-  expect(thumbSrc).toContain("vale_drake_portrait.png");
+  expect(thumbSrc).toContain("/art/highmarch/art/wyrm/hatchling.png");
   await expect
     .poll(
       () =>
@@ -169,7 +170,7 @@ test("AGES Vale Drake Visual Family Runtime Certification", async ({ page, reque
   await expect(page.getByText(/wounded/i).first()).toBeVisible();
 
   const injuredSrc = await injuredArt.getAttribute("src");
-  expect(injuredSrc).toContain("vale_drake_injured.png");
+  expect(injuredSrc).toContain("/art/highmarch/art/wyrm/hatchling-injured.png");
 
   await expect
     .poll(
