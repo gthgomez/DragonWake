@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { assessPreparation, presetComposition } from "../../lib/preparation";
 import type { Dispatch, SetStateAction } from "react";
 
 import "../../styles/remediation-realm.css";
@@ -452,6 +453,56 @@ export function RealmView({
                     }`
                   : "No scout report on this camp yet — send scouts to learn its defenders before committing an army."}
               </p>
+              {(() => {
+                // DW23 P4: preparation follows the submitted force only.
+                // Reserves at home never enter this assessment, and no
+                // hidden garrison is exposed — only scout-known facts.
+                const scoutedAt = selectedInfo.camp.scoutedAt;
+                const assessment = assessPreparation({
+                  composition: comp,
+                  powerOf: (id) => units.find((u) => u.id === id)?.power ?? 1,
+                  campLevel: selectedInfo.camp.level,
+                  scouted: Boolean(scoutedAt),
+                  scoutStale: Boolean(scoutedAt && Date.now() - scoutedAt > 30 * 60_000),
+                });
+                return (
+                  <div className="camp-preparation" data-testid="camp-preparation">
+                    <strong>Preparation — the force you are about to send</strong>
+                    <p className="muted tiny" data-testid="camp-preparation-verdict">
+                      {assessment.verdictText}
+                    </p>
+                    <p className="muted tiny" data-testid="camp-preparation-uncertainty">
+                      Uncertainty ({assessment.uncertainty}): {assessment.uncertaintyText}
+                    </p>
+                    {assessment.advice.length > 0 && (
+                      <ul className="prep-advice">
+                        {assessment.advice.map((line, i) => (
+                          <li key={i} className="muted tiny">{line}</li>
+                        ))}
+                      </ul>
+                    )}
+                    <p className="muted tiny" data-testid="camp-preparation-next">
+                      <strong>Next:</strong> {assessment.nextStep}
+                    </p>
+                    <div className="prep-presets">
+                      <button type="button" data-testid="prep-preset-spears" onClick={() => setComp(presetComposition(city?.stacks ?? {}, "spears-first"))}>
+                        Spears first
+                      </button>
+                      <button type="button" data-testid="prep-preset-bows" onClick={() => setComp(presetComposition(city?.stacks ?? {}, "bows-covered"))}>
+                        Bows behind spears
+                      </button>
+                      <button type="button" data-testid="prep-preset-all" onClick={() => setComp(presetComposition(city?.stacks ?? {}, "all-companies"))}>
+                        All companies
+                      </button>
+                    </div>
+                    <p className="muted tiny">
+                      Presets only reshape the march below (clamped to what you own). Scouts
+                      first or march now — marching on incomplete intelligence risks the whole
+                      submitted force; scouting costs time but replaces guesses with a report.
+                    </p>
+                  </div>
+                );
+              })()}
             </>
           )}
           {selectedInfo.kind === "wild" && (

@@ -44,3 +44,8 @@
     transition: none;
   }
 }
+/* DW23 P4 preparation panel */
+.camp-preparation { border:1px solid rgba(185,141,74,.45); border-radius:8px; padding:.5rem .7rem; margin:.45rem 0; background:rgba(20,16,10,.55); }
+.camp-preparation p { margin:.2rem 0; }
+.prep-advice { margin:.2rem 0 .2rem 1rem; padding:0; }
+.prep-presets { display:flex; flex-wrap:wrap; gap:.4rem; margin:.35rem 0; }
